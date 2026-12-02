@@ -36,7 +36,7 @@ install(FILES data/org.maliit.server.service
     DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/dbus-1/services/)
 
 install(FILES data/maliit-server.service
-    DESTINATION ${CMAKE_INSTALL_LIBDIR}/systemd/user/)
+    DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/systemd/user/)
 
 install(FILES data/maliit-server.sh
     DESTINATION ${CMAKE_INSTALL_DIR}/etc/profile.d/)
