@@ -38,6 +38,10 @@ install(FILES data/org.maliit.server.service
 install(FILES data/maliit-server.service
     DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/systemd/user/)
 
+install(FILES data/maliit-server.conf
+    DESTINATION ${CMAKE_INSTALL_FULL_SYSCONFDIR}/xdg/maliit.org
+    RENAME server.conf)
+
 install(FILES data/maliit-server.sh
     DESTINATION ${CMAKE_INSTALL_DIR}/etc/profile.d/)
 
