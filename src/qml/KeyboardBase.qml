@@ -222,19 +222,19 @@ Item {
             enabled: false
             anchors.fill: parent
 
-            onPressed: keyboard.handlePressed(keyboard.createPointArray(mouse.x, mouse.y))
-            onPositionChanged: keyboard.handleUpdated(keyboard.createPointArray(mouse.x, mouse.y))
-            onReleased: keyboard.handleReleased(keyboard.createPointArray(mouse.x, mouse.y))
+            onPressed: function(mouse) { keyboard.handlePressed(keyboard.createPointArray(mouse.x, mouse.y)) }
+            onPositionChanged: function(mouse) { keyboard.handleUpdated(keyboard.createPointArray(mouse.x, mouse.y)) }
+            onReleased: function(mouse) { keyboard.handleReleased(keyboard.createPointArray(mouse.x, mouse.y)) }
             onCanceled: keyboard.cancelAllTouchPoints()
         }
 
         MultiPointTouchArea {
             anchors.fill: parent
 
-            onPressed: keyboard.handlePressed(touchPoints)
-            onUpdated: keyboard.handleUpdated(touchPoints)
-            onReleased: keyboard.handleReleased(touchPoints)
-            onCanceled: keyboard.handleCanceled(touchPoints)
+            onPressed: function(touchPoints) { keyboard.handlePressed(touchPoints) }
+            onUpdated: function(touchPoints) { keyboard.handleUpdated(touchPoints) }
+            onReleased: function(touchPoints) { keyboard.handleReleased(touchPoints) }
+            onCanceled: function(touchPoints) { keyboard.handleCanceled(touchPoints) }
         }
     }
 
