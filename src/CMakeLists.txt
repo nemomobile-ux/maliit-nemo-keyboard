@@ -13,7 +13,7 @@ function(FindQtInstallQml)
 endfunction()
 
 set(PACKAGE glacierkeyboardplugin)
-set(HUNSPELL_DICT_PATH "/usr/share/myspell" CACHE PATH "Directory containing hunspell dictionary files")
+set(HUNSPELL_DICT_PATH "/usr/share/hunspell" CACHE PATH "Directory containing hunspell dictionary files")
 
 set(SRC
     plugin.cpp
