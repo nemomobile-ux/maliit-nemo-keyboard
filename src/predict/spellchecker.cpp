@@ -288,8 +288,8 @@ QString SpellChecker::dictPath()
 {
     QString prefix = qgetenv("KEYBOARD_PREFIX_PATH");
     if (!prefix.isEmpty()) {
-        return prefix + QDir::separator() + HUNSPELL_DICT_PATH + "/dicts";
+        return prefix + QDir::separator() + HUNSPELL_DICT_PATH;
     } else {
-        return QStringLiteral(HUNSPELL_DICT_PATH) + "/dicts";
+        return QStringLiteral(HUNSPELL_DICT_PATH);
     }
 }
