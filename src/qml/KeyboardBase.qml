@@ -61,6 +61,8 @@ Item {
     property Item layout
     property bool portraitMode
 
+    signal swipedDown()
+
     //property Item pressedKey
     property Item lastPressedKey
     property Item lastInitialKey
@@ -279,9 +281,7 @@ Item {
                     && closeSwipeActive
                     && pressTimer.running
                     && (point.y - point.startY > closeSwipeThreshold)) {
-                // swiped down to close keyboard
-                hideAnimation.running = true;
-                MInputMethodQuick.userHide()
+                swipedDown()
                 if (point.pressedKey) {
                     inputHandler._handleKeyRelease()
                     point.pressedKey.pressed = false

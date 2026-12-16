@@ -31,6 +31,7 @@
  */
 
 import QtQuick
+import Nemo
 import Glacier.Keyboard
 
 Item {
@@ -46,8 +47,31 @@ Item {
                                       (MInputMethodQuick.appOrientation == 90 || MInputMethodQuick.appOrientation == 270) :
                                       (MInputMethodQuick.appOrientation == 0 || MInputMethodQuick.appOrientation == 180)
 
+    // The user swiped the keyboard down. The field keeps the focus; the handle brings the keyboard back.
+    property bool collapsed: false
+    property bool shown: MInputMethodQuick.active && !collapsed
+
+    onShownChanged: {
+        if (shown) {
+            hideAnimation.stop()
+            showAnimation.start()
+        } else {
+            showAnimation.stop()
+            hideAnimation.start()
+        }
+    }
+
+    // Only the handle takes touches while the keyboard is hidden
+    function updateHandleRegion() {
+        if (shown || hideAnimation.running)
+            return
+
+        var region = handle.visible ? handle.mapToItem(canvas, 0, 0, handle.width, handle.height) : Qt.rect(0, 0, 0, 0)
+        MInputMethodQuick.setScreenRegion(region)
+    }
+
     function updateIMArea() {
-        if (!MInputMethodQuick.active)
+        if (!shown)
             return
 
         var x = 0, y = 0, width = 0, height = 0;
@@ -85,7 +109,10 @@ Item {
         width: landscape ? parent.height : parent.width
         height: 1
         transformOrigin: Item.TopLeft
-        onRotationChanged: updateIMArea()
+        onRotationChanged: {
+            updateIMArea()
+            updateHandleRegion()
+        }
         rotation: MInputMethodQuick.appOrientation
         x: MInputMethodQuick.appOrientation == 180 || MInputMethodQuick.appOrientation == 270
            ? parent.width : 0
@@ -102,9 +129,10 @@ Item {
             portraitMode: portraitLayout
 
             onHeightChanged: {
-                if (MInputMethodQuick.active)
+                if (canvas.shown)
                     y = -height
             }
+            onSwipedDown: canvas.collapsed = true
 
             Component.onCompleted: {
                 keyboard.setKeyboardLayout()
@@ -128,13 +156,12 @@ Item {
             Connections {
                 target: MInputMethodQuick
                 function onActiveChanged() {
-                    if (MInputMethodQuick.active) {
-                        hideAnimation.stop()
-                        showAnimation.start()
-                    } else {
-                        showAnimation.stop()
-                        hideAnimation.start()
-                    }
+                    if (!MInputMethodQuick.active)
+                        canvas.collapsed = false
+                }
+                function onFocusTargetChanged(activeEditor) {
+                    if (activeEditor)
+                        canvas.collapsed = false
                 }
                 function onContentTypeChanged() {
                     keyboard.setKeyboardLayout()
@@ -172,11 +199,11 @@ Item {
 
                 ScriptAction {
                     script: {
-                        MInputMethodQuick.setScreenRegion(Qt.rect(0, 0, 0, 0))
                         keyboard.resetKeyboard();
-                        MInputMethodQuick.userHide();
                     }
                 }
+
+                onStopped: canvas.updateHandleRegion()
             }
 
             SequentialAnimation {
@@ -196,6 +223,37 @@ Item {
                     duration: 500
                     easing.type: Easing.InOutCubic
                 }
+            }
+        }
+
+        Rectangle {
+            id: handle
+            visible: MInputMethodQuick.active && canvas.collapsed
+            width: Theme.itemWidthMedium
+            height: Theme.itemHeightMedium
+            y: -height
+            anchors.horizontalCenter: parent.horizontalCenter
+            color: Theme.backgroundColor
+            onVisibleChanged: canvas.updateHandleRegion()
+
+            Rectangle {
+                anchors.centerIn: parent
+                width: parent.width / 2
+                height: Theme.itemSpacingExtraSmall
+                radius: height / 2
+                color: Theme.accentColor
+            }
+
+            MouseArea {
+                property real pressY
+
+                anchors.fill: parent
+                onPressed: (mouse) => pressY = mouse.y
+                onPositionChanged: (mouse) => {
+                    if (pressY - mouse.y > Qt.styleHints.startDragDistance)
+                        canvas.collapsed = false
+                }
+                onClicked: canvas.collapsed = false
             }
         }
 
