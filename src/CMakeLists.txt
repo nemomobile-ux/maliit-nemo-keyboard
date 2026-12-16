@@ -17,6 +17,7 @@ set(HUNSPELL_DICT_PATH "/usr/share/hunspell" CACHE PATH "Directory containing hu
 
 set(SRC
     plugin.cpp
+    hardwarekeyboard.cpp
     keyboardslayoutmodel.cpp
     predictormodel.cpp
     predict/candidatescallback.cpp
@@ -25,6 +26,7 @@ set(SRC
     )
 
 set(HEADERS
+    hardwarekeyboard.h
     keyboardslayoutmodel.h
     predictormodel.h
     predict/candidatescallback.h

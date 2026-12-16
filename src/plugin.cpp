@@ -20,6 +20,7 @@
 #include <QQmlEngine>
 #include <QtQml>
 
+#include "hardwarekeyboard.h"
 #include "keyboardslayoutmodel.h"
 #include "plugin.h"
 #include "predictormodel.h"
@@ -27,6 +28,7 @@
 void GlacierPackageManagerPlugin::registerTypes(const char* uri)
 {
     Q_ASSERT(uri == QLatin1String("Glacier.Keyboard"));
+    qmlRegisterType<HardwareKeyboard>(uri, 1, 0, "HardwareKeyboard");
     qmlRegisterType<KeyboardsLayoutModel>(uri, 1, 0, "KeyboardsLayoutModel");
     qmlRegisterType<PredictorModel>(uri, 1, 0, "PredictorModel");
 }
