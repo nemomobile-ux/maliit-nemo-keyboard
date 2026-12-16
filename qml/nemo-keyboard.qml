@@ -47,8 +47,9 @@ Item {
                                       (MInputMethodQuick.appOrientation == 90 || MInputMethodQuick.appOrientation == 270) :
                                       (MInputMethodQuick.appOrientation == 0 || MInputMethodQuick.appOrientation == 180)
 
-    // The user swiped the keyboard down. The field keeps the focus; the handle brings the keyboard back.
-    property bool collapsed: false
+    // The user swiped the keyboard down, or a hardware keyboard is connected. The field keeps the focus; the handle
+    // brings the keyboard back.
+    property bool collapsed: hardwareKeyboard.present
     property bool shown: MInputMethodQuick.active && !collapsed
 
     onShownChanged: {
@@ -59,6 +60,14 @@ Item {
             showAnimation.stop()
             hideAnimation.start()
         }
+    }
+
+    HardwareKeyboard {
+        id: hardwareKeyboard
+    }
+
+    function resetCollapsed() {
+        collapsed = Qt.binding(function() { return hardwareKeyboard.present })
     }
 
     // Only the handle takes touches while the keyboard is hidden
@@ -157,11 +166,11 @@ Item {
                 target: MInputMethodQuick
                 function onActiveChanged() {
                     if (!MInputMethodQuick.active)
-                        canvas.collapsed = false
+                        canvas.resetCollapsed()
                 }
                 function onFocusTargetChanged(activeEditor) {
                     if (activeEditor)
-                        canvas.collapsed = false
+                        canvas.resetCollapsed()
                 }
                 function onContentTypeChanged() {
                     keyboard.setKeyboardLayout()
