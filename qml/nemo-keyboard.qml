@@ -32,6 +32,7 @@
 
 import QtQuick
 import Nemo
+import Nemo.Configuration
 import Glacier.Keyboard
 
 Item {
@@ -65,6 +66,14 @@ Item {
     HardwareKeyboard {
         id: hardwareKeyboard
     }
+
+    // "Window animation" in the Desktop settings
+    ConfigurationValue {
+        id: windowAnimation
+        key: "/home/glacier/homeScreen/windowAnimation"
+        defaultValue: true
+    }
+    property int slideDuration: windowAnimation.value ? 500 : 0
 
     function resetCollapsed() {
         collapsed = Qt.binding(function() { return hardwareKeyboard.present })
@@ -202,7 +211,7 @@ Item {
                     target: keyboard
                     property: "y"
                     to: 0
-                    duration: 500
+                    duration: canvas.slideDuration
                     easing.type: Easing.InOutCubic
                 }
 
@@ -229,7 +238,7 @@ Item {
                     target: keyboard
                     property: "y"
                     to: -keyboard.height
-                    duration: 500
+                    duration: canvas.slideDuration
                     easing.type: Easing.InOutCubic
                 }
             }
