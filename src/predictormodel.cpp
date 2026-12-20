@@ -6,6 +6,7 @@
 PredictorModel::PredictorModel(QObject* parent)
     : QAbstractListModel { parent }
     , m_limit(3)
+    , m_processingSpelling(false)
 {
     m_hash.insert(Qt::UserRole, QByteArray("index"));
     m_hash.insert(Qt::UserRole + 1, QByteArray("predictionText"));
@@ -94,6 +95,13 @@ void PredictorModel::check(QString word)
 
 void PredictorModel::spellCheckFinishedProcessing(QString word, QStringList suggestions)
 {
+    // The user typed on while the worker was busy: check the newest word, the suggestions are for an old one
+    if (word != m_nextSpellWord) {
+        Q_EMIT setSpellCheckLimit(m_limit);
+        Q_EMIT newSpellCheckWord(m_nextSpellWord);
+        return;
+    }
+
     reload(suggestions);
     m_processingSpelling = false;
 }

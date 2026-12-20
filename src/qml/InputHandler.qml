@@ -78,18 +78,6 @@ Item {
             autorepeatTimer.interval = 800
             autorepeatTimer.start()
         }
-
-        if(pressedKey.key === Qt.Key_Space) {
-            preedit = ""
-        } else if(pressedKey.key === Qt.Key_Return) {
-            if (preedit !== "") {
-                //On enther accept word in spellchecker
-            }
-        } else if (pressedKey.key === Qt.Key_Backspace && preedit !== "") {
-            preedit = preedit.substr(0, preedit.length-1)
-        } else {
-            preedit += pressedKey.text
-        }
     }
 
     function _handleKeyRelease() {
@@ -112,16 +100,26 @@ Item {
         }
 
         if ((pressedKey.key === Qt.Key_Multi_key) && (pressedKey.text.length)) {
+            // A letter continues the word, a digit or a punctuation mark ends it. The word changes before the commit:
+            // the editor may report its new text during the commit.
+            if (pressedKey.text.toLowerCase() !== pressedKey.text.toUpperCase()) {
+                preedit += pressedKey.text
+            } else {
+                preedit = ""
+            }
             MInputMethodQuick.sendCommit(pressedKey.text)
         } else if (pressedKey.key === Qt.Key_Space) {
+            preedit = ""
             MInputMethodQuick.sendCommit(" ")
         } else if (pressedKey.key === Qt.Key_Return) {
+            preedit = ""
             MInputMethodQuick.activateActionKey()
         } else if (pressedKey.key === Qt.Key_Backspace) {
             if (MInputMethodQuick.surroundingTextValid && MInputMethodQuick.cursorPosition == 0) {
                 resetShift = false
             }
 
+            preedit = preedit.substring(0, preedit.length - 1)
             MInputMethodQuick.sendKey(Qt.Key_Backspace, 0, "\b", Maliit.KeyClick)
         } else  {
             resetShift = false
@@ -134,7 +132,22 @@ Item {
     function _reset() {
         autorepeatTimer.stop()
         extendedKeyTimer.stop()
+        preedit = ""
         reset()
+    }
+
+    // Takes the word from the text before the cursor, when the editor tells it. So the word follows cursor moves,
+    // a tapped suggestion and accents too.
+    function _updatePreedit() {
+        if (!MInputMethodQuick.surroundingTextValid)
+            return
+
+        var text = MInputMethodQuick.surroundingText.substring(0, MInputMethodQuick.cursorPosition)
+        var start = text.length
+        while (start > 0 && text[start - 1].toLowerCase() !== text[start - 1].toUpperCase()) {
+            start--
+        }
+        preedit = text.substring(start)
     }
 
 

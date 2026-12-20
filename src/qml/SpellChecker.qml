@@ -48,6 +48,8 @@ Item{
 
     property int candidateSpaceIndex: -1
 
+    signal predictionApplied()
+
     PredictorModel{
         id: predictorModel
     }
@@ -109,13 +111,11 @@ Item{
         replacement = replacement + " "
         candidateSpaceIndex = MInputMethodQuick.surroundingTextValid
                 ? MInputMethodQuick.cursorPosition + replacement.length : -1
-        commit(replacement)
-        thread.acceptPrediction(index)
-    }
-
-    function commit(text) {
-        MInputMethodQuick.sendCommit(text)
+        // Replace the typed part of the word
+        var typedLength = predictorModel.checkingWord.length
+        MInputMethodQuick.sendCommit(replacement, -typedLength, typedLength)
         predictorModel.check("")
+        predictionApplied()
     }
 
     function check(word) {
