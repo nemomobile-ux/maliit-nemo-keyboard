@@ -1,0 +1,20 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+jobs:
+  tests:
+    uses: nemomobile-ux/.github/.github/workflows/build-test.yml@v2
+    with:
+      package: maliit-nemo-keyboard
+      # The typing test needs the QML modules and the theme of the keyboard, and the en_US dictionary for suggestions
+      extra-packages: >-
+        qt6-declarative-imports qtquickcontrols-nemo nemo-qml-plugin-configuration-qt6 google-opensans-fonts
+        nemo-theme-glacier myspell-en_US
+      plain: |
+        cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+        cmake --build build
+        ctest --test-dir build --output-on-failure

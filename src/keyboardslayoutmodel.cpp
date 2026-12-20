@@ -30,12 +30,12 @@ KeyboardsLayoutModel::KeyboardsLayoutModel(QObject* parent)
     : m_enabledLayoutConfigItem("/tests/glacier/keyboard/enabledLayouts")
     , m_lastKeyboardLayout("/tests/glacier/keyboard/lastKeyboard")
     , m_contentType(0)
-    , m_layoutsDir("/usr/share/glacier-keyboard/layouts")
+    , m_layoutsDir(qEnvironmentVariable("KEYBOARD_PREFIX_PATH") + "/usr/share/glacier-keyboard/layouts")
 #else
     : m_enabledLayoutConfigItem("/home/glacier/keyboard/enabledLayouts")
     , m_lastKeyboardLayout("/home/glacier/keyboard/lastKeyboard")
     , m_contentType(0)
-    , m_layoutsDir("/usr/share/glacier-keyboard/layouts")
+    , m_layoutsDir(qEnvironmentVariable("KEYBOARD_PREFIX_PATH") + "/usr/share/glacier-keyboard/layouts")
 #endif
 {
     QDirIterator it(m_layoutsDir, QStringList() << "*.json", QDir::Files);

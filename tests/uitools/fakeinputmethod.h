@@ -2,6 +2,7 @@
 #define FAKEINPUTMETHOD_H
 
 #include <QObject>
+#include <QRectF>
 #include <QSharedPointer>
 
 #include "fakekeyoverridequick.h"
@@ -22,6 +23,7 @@ class FakeInputMethod : public QObject {
     Q_PROPERTY(bool predictionEnabled READ predictionEnabled NOTIFY predictionEnabledChanged)
     Q_PROPERTY(bool autoCapitalizationEnabled READ autoCapitalizationEnabled NOTIFY autoCapitalizationChanged)
     Q_PROPERTY(bool hiddenText READ hiddenText NOTIFY hiddenTextChanged)
+    Q_PROPERTY(QString lastCommit READ lastCommit NOTIFY lastCommitChanged)
 public:
     explicit FakeInputMethod(QObject* parent = nullptr);
 
@@ -39,6 +41,14 @@ public:
     bool autoCapitalizationEnabled() const;
     bool hiddenText() const;
     FakeKeyOverrideQuick* actionKeyOverride() const;
+    QString lastCommit() const;
+
+    // What the keyboard sends: edits surroundingText and cursorPosition like a text field
+    Q_INVOKABLE void sendCommit(const QString& text, int replaceStart = 0, int replaceLength = 0, int cursorPos = -1);
+    Q_INVOKABLE void sendKey(int key, int modifiers = 0, const QString& text = QString(), int type = 2);
+    Q_INVOKABLE void activateActionKey();
+    Q_INVOKABLE void setInputMethodArea(const QRectF& area);
+    Q_INVOKABLE void setScreenRegion(const QRectF& region);
 
 signals:
     void screenWidthChanged();
@@ -55,6 +65,7 @@ signals:
     void autoCapitalizationChanged();
     void hiddenTextChanged();
     void actionKeyOverrideChanged();
+    void lastCommitChanged();
 
 public slots:
     void inputMethodReset();
@@ -73,6 +84,7 @@ private:
     bool m_predictionEnabled;
     bool m_autoCapitalizationEnabled;
     bool m_hiddenText;
+    QString m_lastCommit;
     QSharedPointer<FakeKeyOverrideQuick> m_actionKeyOverride;
     //    KeyOverrideQuick *m_actionKeyOverride = nullptr;
 };
