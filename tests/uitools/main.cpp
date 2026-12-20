@@ -21,7 +21,6 @@
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
-#include <QQuickView>
 #include <QQuickWindow>
 
 #include "fakeinputmethod.h"
@@ -31,16 +30,13 @@
 int main(int argc, char* argv[])
 {
     QGuiApplication* app = GlacierApp::app(argc, argv);
-    QQmlEngine* engine = GlacierApp::engine();
+    QQmlApplicationEngine* engine = GlacierApp::engine();
 
     qmlRegisterUncreatableType<MaliitQuick>("com.meego.maliitquick", 1, 0, "Maliit", "This is the class used to export Maliit Enums");
 
-    QQuickView view;
-    view.engine()->rootContext()->setContextProperty("MInputMethodQuick", new FakeInputMethod());
-    view.setSource(QString(SOURCE_DIR) + "qml/nemo-keyboard.qml");
+    engine->rootContext()->setContextProperty("MInputMethodQuick", new FakeInputMethod());
+    // GLACIER_TEST_STEPS runs test steps in this window
+    GlacierApp::showWindow(QString(SOURCE_DIR) + "/tests/uitools/keyboardtest.qml");
 
-    view.setResizeMode(QQuickView::SizeRootObjectToView);
-    view.show();
-
-    app->exec();
+    return app->exec();
 }

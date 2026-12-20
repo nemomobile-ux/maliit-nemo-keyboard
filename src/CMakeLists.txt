@@ -52,7 +52,16 @@ set(QML
     qml/PortraitCharacterKey.qml
     qml/ShiftKey.qml
     qml/SpellChecker.qml
-    qml/SymbolKey.qml)
+    qml/SymbolKey.qml
+    qml/touchpointarray.js)
+
+set(RESOURCES
+    qml/icons/icon-backspace.svg
+    qml/icons/icon-enter.svg
+    qml/icons/icon-m-input-methods-enter.svg
+    qml/icons/icon-shift-locked.svg
+    qml/icons/icon-shift-pressed.svg
+    qml/icons/icon-shift.svg)
 
 add_library(${PACKAGE} SHARED ${SRC})
 
@@ -66,6 +75,8 @@ qt6_add_qml_module(${PACKAGE}
         ${HEADERS}
     QML_FILES
         ${QML}
+    RESOURCES
+        ${RESOURCES}
     OUTPUT_DIRECTORY
         ${CMAKE_BINARY_DIR}/Glacier/Keyboard
 )

@@ -2,6 +2,13 @@
 
 FakeInputMethod::FakeInputMethod(QObject* parent)
     : QObject { parent }
+    , m_surroundingTextValid(true)
+    , m_cursorPosition(0)
+    , m_anchorPosition(0)
+    , m_hasSelection(false)
+    , m_contentType(0)
+    , m_autoCapitalizationEnabled(false)
+    , m_hiddenText(false)
     , m_actionKeyOverride(QSharedPointer<FakeKeyOverrideQuick>(new FakeKeyOverrideQuick(this)))
 {
 }
@@ -78,4 +85,60 @@ FakeKeyOverrideQuick* FakeInputMethod::actionKeyOverride() const
 
 void FakeInputMethod::inputMethodReset()
 {
+}
+
+QString FakeInputMethod::lastCommit() const
+{
+    return m_lastCommit;
+}
+
+void FakeInputMethod::sendCommit(const QString& text, int replaceStart, int replaceLength, int cursorPos)
+{
+    Q_UNUSED(cursorPos)
+
+    int start = qBound(0, m_cursorPosition + replaceStart, int(m_surroundingText.length()));
+    int length = qBound(0, replaceLength, int(m_surroundingText.length()) - start);
+    m_surroundingText.replace(start, length, text);
+    m_cursorPosition = start + text.length();
+    m_anchorPosition = m_cursorPosition;
+    m_lastCommit = text;
+    emit lastCommitChanged();
+    emit surroundingTextChanged();
+    emit cursorPositionChanged();
+}
+
+void FakeInputMethod::sendKey(int key, int modifiers, const QString& text, int type)
+{
+    Q_UNUSED(modifiers)
+    Q_UNUSED(text)
+    Q_UNUSED(type)
+
+    if (key == Qt::Key_Backspace && m_cursorPosition > 0) {
+        m_surroundingText.remove(m_cursorPosition - 1, 1);
+        m_cursorPosition--;
+        emit surroundingTextChanged();
+    } else if (key == Qt::Key_Left && m_cursorPosition > 0) {
+        m_cursorPosition--;
+    } else if (key == Qt::Key_Right && m_cursorPosition < m_surroundingText.length()) {
+        m_cursorPosition++;
+    } else {
+        return;
+    }
+    m_anchorPosition = m_cursorPosition;
+    emit cursorPositionChanged();
+}
+
+void FakeInputMethod::activateActionKey()
+{
+    sendCommit(QStringLiteral("\n"));
+}
+
+void FakeInputMethod::setInputMethodArea(const QRectF& area)
+{
+    Q_UNUSED(area)
+}
+
+void FakeInputMethod::setScreenRegion(const QRectF& region)
+{
+    Q_UNUSED(region)
 }

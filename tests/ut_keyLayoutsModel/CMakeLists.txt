@@ -15,3 +15,4 @@ target_link_libraries(ut_${TESTNAME}
     PkgConfig::MLITE6)
 
 add_test(ut_${TESTNAME} ut_${TESTNAME})
+set_tests_properties(ut_${TESTNAME} PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")

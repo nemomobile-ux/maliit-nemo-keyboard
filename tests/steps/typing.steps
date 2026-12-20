@@ -1,0 +1,17 @@
+# Typing on the en layout, portrait 720x1080: the keys commit letters to the fake input method. Not covered: accents,
+# other layouts, landscape.
+js __window.width = 720
+js __window.height = 1080
+js keyboardLoader.item.collapsed = false
+wait 1000
+shot 01-keyboard
+# h e l
+tap 432 912
+tap 180 840
+tap 648 912
+expect MInputMethodQuick.surroundingText === "hel"
+# Backspace, space
+tap 645 984
+expect MInputMethodQuick.surroundingText === "he"
+tap 360 1056
+expect MInputMethodQuick.surroundingText === "he "
