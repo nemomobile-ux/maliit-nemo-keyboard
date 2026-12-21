@@ -87,7 +87,7 @@ Item {
 
     InputHandler {
         id: inputHandler
-        //onPreeditChanged: spellchecker.check(preedit)
+        onPreeditChanged: spellchecker.check(preedit)
     }
 
     Popper {
@@ -107,6 +107,7 @@ Item {
         height: parent.height/5
         limit: 3
         language: keyboardLayout["code"]
+        onPredictionApplied: inputHandler.preedit = ""
     }
 
     Rectangle{
@@ -244,6 +245,7 @@ Item {
         target: MInputMethodQuick
         function onCursorPositionChanged() {
             applyAutocaps()
+            inputHandler._updatePreedit()
         }
 
         function onInputMethodReset() {

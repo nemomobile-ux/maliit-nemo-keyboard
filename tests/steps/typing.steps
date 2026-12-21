@@ -1,5 +1,6 @@
-# Typing on the en layout, portrait 720x1080: the keys commit letters to the fake input method. Not covered: accents,
-# other layouts, landscape.
+# Typing on the en layout, portrait 720x1080: the keys commit letters to the fake input method, the bar suggests words
+# for the typed part, a tapped suggestion replaces the typed part. The suggestions come from hunspell: the test needs
+# the en_US dictionary in /usr/share/hunspell (myspell-en_US). Not covered: accents, other layouts, landscape.
 js __window.width = 720
 js __window.height = 1080
 js keyboardLoader.item.collapsed = false
@@ -10,8 +11,27 @@ tap 432 912
 tap 180 840
 tap 648 912
 expect MInputMethodQuick.surroundingText === "hel"
-# Backspace, space
+waitfor __steps.item("predictionList") !== null && __steps.item("predictionList").count > 0
+wait 200
+shot 02-suggestions
+# The first suggestion replaces "hel"
+tap 120 756
+expect MInputMethodQuick.lastCommit.length > 1 && MInputMethodQuick.lastCommit.endsWith(" ")
+expect MInputMethodQuick.surroundingText === MInputMethodQuick.lastCommit
+waitfor __steps.item("predictionList") === null
+js saved = MInputMethodQuick.surroundingText
+# w o r: the suggestion replaces only "wor", not the word before
+tap 108 840
+tap 612 840
+tap 252 840
+expect MInputMethodQuick.surroundingText === saved + "wor"
+waitfor __steps.item("predictionList") !== null && __steps.item("predictionList").count > 0
+tap 120 756
+expect MInputMethodQuick.surroundingText === saved + MInputMethodQuick.lastCommit
+# Backspace and space
+js saved = MInputMethodQuick.surroundingText
 tap 645 984
-expect MInputMethodQuick.surroundingText === "he"
+expect MInputMethodQuick.surroundingText === saved.slice(0, -1)
 tap 360 1056
-expect MInputMethodQuick.surroundingText === "he "
+expect MInputMethodQuick.surroundingText === saved
+waitfor __steps.item("predictionList") === null
