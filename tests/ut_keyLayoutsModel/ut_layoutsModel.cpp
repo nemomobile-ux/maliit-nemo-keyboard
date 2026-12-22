@@ -28,18 +28,22 @@ void ut_layoutsModel::init()
     MDConfItem lastKeyboardLayout("/tests/glacier/keyboard/lastKeyboard");
     enabledLayoutConfigItem.unset();
     lastKeyboardLayout.unset();
+    // Wait until dconf has written the values: the model reads them through its own client
+    enabledLayoutConfigItem.sync();
+    lastKeyboardLayout.sync();
 }
 
 void ut_layoutsModel::enableKeyboardLayout()
 {
     KeyboardsLayoutModel* keyboardModel = new KeyboardsLayoutModel(this);
     QCOMPARE(false, keyboardModel->isKeyboardLayoutEnabled("FF"));
+    // MDConfItem gets its own changes through the event loop: the QTRY macros run it
     keyboardModel->setKeyboardLayoutEnabled("FF", true);
-    QCOMPARE(true, keyboardModel->isKeyboardLayoutEnabled("FF"));
+    QTRY_COMPARE(keyboardModel->isKeyboardLayoutEnabled("FF"), true);
     keyboardModel->setKeyboardLayoutEnabled("XX", false);
     QCOMPARE(true, keyboardModel->isKeyboardLayoutEnabled("FF"));
     keyboardModel->setKeyboardLayoutEnabled("FF", false);
-    QCOMPARE(false, keyboardModel->isKeyboardLayoutEnabled("FF"));
+    QTRY_COMPARE(keyboardModel->isKeyboardLayoutEnabled("FF"), false);
     delete keyboardModel;
 }
 
@@ -57,10 +61,11 @@ void ut_layoutsModel::lastLeyboardLayout()
     keyboardModel->setLastKeyboardLayout("FF");
     QCOMPARE("en", keyboardModel->lastKeyboardLayout());
     keyboardModel->setKeyboardLayoutEnabled("FF", true);
+    QTRY_COMPARE(keyboardModel->isKeyboardLayoutEnabled("FF"), true);
     keyboardModel->setLastKeyboardLayout("FF");
-    QCOMPARE("FF", keyboardModel->lastKeyboardLayout());
+    QTRY_COMPARE(keyboardModel->lastKeyboardLayout(), QString("FF"));
     keyboardModel->setKeyboardLayoutEnabled("FF", false);
-    QCOMPARE("en", keyboardModel->lastKeyboardLayout());
+    QTRY_COMPARE(keyboardModel->lastKeyboardLayout(), QString("en"));
     delete keyboardModel;
 }
 
@@ -70,6 +75,9 @@ void ut_layoutsModel::cleanup()
     MDConfItem lastKeyboardLayout("/tests/glacier/keyboard/lastKeyboard");
     enabledLayoutConfigItem.unset();
     lastKeyboardLayout.unset();
+    // Wait until dconf has written the values: the model reads them through its own client
+    enabledLayoutConfigItem.sync();
+    lastKeyboardLayout.sync();
 }
 
 QTEST_MAIN(ut_layoutsModel)
