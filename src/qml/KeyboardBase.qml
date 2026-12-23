@@ -295,7 +295,7 @@ Item {
                     && (point.y - point.startY > closeSwipeThreshold)) {
                 swipedDown()
                 if (point.pressedKey) {
-                    inputHandler._handleKeyRelease()
+                    inputHandler._handleKeyRelease(point.pressedKey)
                     point.pressedKey.pressed = false
                 }
                 lastPressedKey = null
@@ -323,7 +323,7 @@ Item {
         inputHandler._handleKeyClick(pressedKey)
 
         pressedKey.clicked()
-        inputHandler._handleKeyRelease()
+        inputHandler._handleKeyRelease(pressedKey)
 
         pressedKey.pressed = false
         pressedKey = null
@@ -376,7 +376,7 @@ Item {
             return
 
         if (point.pressedKey) {
-            inputHandler._handleKeyRelease()
+            inputHandler._handleKeyRelease(point.pressedKey)
             point.pressedKey.pressed = false
             if (lastPressedKey === point.pressedKey) {
                 lastPressedKey = null
@@ -401,7 +401,7 @@ Item {
             return
 
         if (point.pressedKey !== null) {
-            inputHandler._handleKeyRelease()
+            inputHandler._handleKeyRelease(point.pressedKey)
             point.pressedKey.pressed = false
         }
 

@@ -38,4 +38,20 @@ KeyboardTestCase {
         compare(a.pressed, false)
         compare(s.pressed, false)
     }
+
+    // Shift held while a letter is pressed, Shift let go first: the letter types once when it is let go, as a capital
+    function test_shiftReleasedFirst() {
+        var shift = functionKey(Qt.Key_Shift)
+        var a = characterKey("a")
+        press(1, shift)
+        press(0, a)
+        release(1, shift)
+        compare(typedText(), "", "letting Shift go types nothing")
+        verify(keyboard.layout.isShifted, "Shift is on")
+        release(0, a)
+        compare(typedText(), "A")
+        compare(a.pressed, false)
+        tap(characterKey("b"))
+        compare(typedText(), "Ab")
+    }
 }

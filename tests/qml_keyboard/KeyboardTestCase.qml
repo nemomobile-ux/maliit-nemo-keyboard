@@ -114,9 +114,15 @@ TestCase {
         wait(50)
     }
 
+    // The other fingers stay down: without them in the event a later release does not arrive
     function release(id, key, dx, dy) {
         var point = keyPoint(key, dx, dy)
-        touches.release(id, testCase, point.x, point.y).commit()
+        var sequence = touches.release(id, testCase, point.x, point.y)
+        for (var other in pointsDown) {
+            if (Number(other) !== id)
+                sequence = sequence.stationary(Number(other))
+        }
+        sequence.commit()
         delete pointsDown[id]
     }
 
