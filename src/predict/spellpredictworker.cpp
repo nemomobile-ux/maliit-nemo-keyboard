@@ -114,8 +114,38 @@ void SpellPredictWorker::setLanguage(QString locale)
 void SpellPredictWorker::suggest(const QString& word, int limit)
 {
     QStringList suggestions;
+    // The words that start with the typed part, from presage: "wor" gives "world", "work"
+    if (m_presageDatabase && !word.isEmpty()) {
+        m_candidatesContext = word.toStdString();
+        try {
+            const std::vector<std::string> predictions = m_presage.predict();
+            for (const std::string& prediction : predictions) {
+                QString completion = QString::fromStdString(prediction);
+                if (suggestions.size() >= limit || completion.length() <= word.length()
+                    || !completion.startsWith(word, Qt::CaseInsensitive)) {
+                    continue;
+                }
+                // A capital at the start stays: "Wor" gives "World"
+                if (word.at(0).isUpper()) {
+                    completion[0] = completion.at(0).toUpper();
+                }
+                // Presage learns every typed word; suggest only the words of the dictionary
+                if (m_spellChecker.spell(completion)) {
+                    suggestions << completion;
+                }
+            }
+        } catch (int error) {
+            qWarning() << "An exception was thrown in libpresage when calling predict(), exception nr: " << error;
+        }
+    }
+    // Then the corrections of a misspelled word
     if (!m_spellChecker.spell(word)) {
-        suggestions = m_spellChecker.suggest(word, limit);
+        const QStringList corrections = m_spellChecker.suggest(word, limit);
+        for (const QString& correction : corrections) {
+            if (suggestions.size() < limit && !suggestions.contains(correction)) {
+                suggestions << correction;
+            }
+        }
     }
     // If spelt correctly still send empty suggestions so the plugin knows we
     // have finished processing.
