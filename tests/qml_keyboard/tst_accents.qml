@@ -43,6 +43,29 @@ KeyboardTestCase {
         release(0, e)
     }
 
+    // Each accent gets its own capital: ß has none of one letter ("SS") and stays, the cells after it keep theirs
+    function test_shiftedSharpS() {
+        var s = characterKey("s")
+        s.accents = "sßś"
+        try {
+            tap(functionKey(Qt.Key_Shift))
+            var capitalS = characterKey("S")
+            holdUntilPopup(capitalS)
+            compare(accentTexts(capitalS), "SßŚ")
+            move(0, capitalS, 2 * capitalS.width, -capitalS.height)
+            release(0, capitalS, 2 * capitalS.width, -capitalS.height)
+            compare(typedText(), "Ś")
+            tap(functionKey(Qt.Key_Shift))
+            capitalS = characterKey("S")
+            holdUntilPopup(capitalS)
+            move(0, capitalS, capitalS.width, -capitalS.height)
+            release(0, capitalS, capitalS.width, -capitalS.height)
+            compare(typedText(), "Śß")
+        } finally {
+            s.accents = ""
+        }
+    }
+
     // The keys of another layout get the accents of that layout, not the old ones and the new ones
     function test_accentsChange() {
         var e = characterKey("e")
