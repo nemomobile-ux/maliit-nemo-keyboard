@@ -19,7 +19,7 @@ class FakeInputMethod : public QObject {
     Q_PROPERTY(int cursorPosition READ cursorPosition NOTIFY cursorPositionChanged)
     Q_PROPERTY(int anchorPosition READ anchorPosition NOTIFY anchorPositionChanged)
     Q_PROPERTY(bool hasSelection READ hasSelection NOTIFY hasSelectionChanged)
-    Q_PROPERTY(int contentType READ contentType NOTIFY contentTypeChanged)
+    Q_PROPERTY(int contentType READ contentType WRITE setContentType NOTIFY contentTypeChanged)
     Q_PROPERTY(bool predictionEnabled READ predictionEnabled NOTIFY predictionEnabledChanged)
     Q_PROPERTY(bool autoCapitalizationEnabled READ autoCapitalizationEnabled NOTIFY autoCapitalizationChanged)
     Q_PROPERTY(bool hiddenText READ hiddenText NOTIFY hiddenTextChanged)
@@ -37,6 +37,8 @@ public:
     QString surroundingText() const;
     bool hasSelection() const;
     int contentType() const;
+    // The test steps set the content type a text field would have
+    void setContentType(int contentType);
     bool predictionEnabled() const;
     bool autoCapitalizationEnabled() const;
     bool hiddenText() const;
