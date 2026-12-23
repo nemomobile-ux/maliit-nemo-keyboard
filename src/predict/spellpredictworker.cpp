@@ -39,8 +39,12 @@ SpellPredictWorker::SpellPredictWorker(QObject* parent)
     , m_spellChecker()
     , m_limit(5)
 {
-    m_presage.config("Presage.Selector.SUGGESTIONS", "6");
-    m_presage.config("Presage.Selector.REPEAT_SUGGESTIONS", "yes");
+    try {
+        m_presage.config("Presage.Selector.SUGGESTIONS", "6");
+        m_presage.config("Presage.Selector.REPEAT_SUGGESTIONS", "yes");
+    } catch (const PresageException& error) {
+        qWarning() << "presage could not be set up:" << error.what();
+    }
 }
 
 void SpellPredictWorker::parsePredictionText(const QString& surroundingLeft, const QString& origPreedit)
@@ -84,8 +88,10 @@ void SpellPredictWorker::parsePredictionText(const QString& surroundingLeft, con
             }
         }
 
-    } catch (int error) {
-        qWarning() << "An exception was thrown in libpresage when calling predict(), exception nr: " << error;
+    } catch (const PresageException& error) {
+        // A broken or locked database: the spell checker goes on alone
+        qWarning() << "presage failed, word prediction is off for this language:" << error.what();
+        m_presageDatabase = false;
     }
 
     Q_EMIT newPredictionSuggestions(origPreedit, list);
@@ -94,7 +100,7 @@ void SpellPredictWorker::parsePredictionText(const QString& surroundingLeft, con
 void SpellPredictWorker::setLanguage(QString locale)
 {
     QString dbFileName = "database_" + locale + ".db";
-    QString fullPath("/usr/share/presage/" + dbFileName);
+    QString fullPath(qEnvironmentVariable("KEYBOARD_PREFIX_PATH") + "/usr/share/presage/" + dbFileName);
     m_spellChecker.setLanguage(locale);
     m_spellChecker.setEnabled(true);
 
@@ -106,8 +112,9 @@ void SpellPredictWorker::setLanguage(QString locale)
 
     try {
         m_presage.config("Presage.Predictors.DefaultSmoothedNgramPredictor.DBFILENAME", fullPath.toLatin1().data());
-    } catch (int error) {
-        qWarning() << "An exception was thrown in libpresage when changing language database, exception nr: " << error;
+    } catch (const PresageException& error) {
+        qWarning() << "presage cannot use" << fullPath << "- only the spell checker suggests words:" << error.what();
+        m_presageDatabase = false;
     }
 }
 
@@ -134,8 +141,10 @@ void SpellPredictWorker::suggest(const QString& word, int limit)
                     suggestions << completion;
                 }
             }
-        } catch (int error) {
-            qWarning() << "An exception was thrown in libpresage when calling predict(), exception nr: " << error;
+        } catch (const PresageException& error) {
+            // A broken or locked database: the spell checker goes on alone
+            qWarning() << "presage failed, word completion is off for this language:" << error.what();
+            m_presageDatabase = false;
         }
     }
     // Then the corrections of a misspelled word
