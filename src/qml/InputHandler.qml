@@ -70,7 +70,8 @@ Item {
         if (handleKeyPress())
             return
 
-        if(pressedKey.symView != "" || pressedKey.symView2 != "") {
+        // Only character keys have accents and showMeMore()
+        if (pressedKey.accents) {
             extendedKeyTimer.start()
         }
 
