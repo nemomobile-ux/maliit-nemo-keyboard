@@ -19,6 +19,8 @@
 
 #include "ut_layoutsModel.h"
 #include <MDConfItem>
+#include <QJsonArray>
+#include <QJsonObject>
 #include <QtTest/QtTest>
 #include <src/keyboardslayoutmodel.h>
 
@@ -67,6 +69,84 @@ void ut_layoutsModel::lastLeyboardLayout()
     keyboardModel->setKeyboardLayoutEnabled("FF", false);
     QTRY_COMPARE(keyboardModel->lastKeyboardLayout(), QString("en"));
     delete keyboardModel;
+}
+
+// The model reads the layouts of the source tree: KEYBOARD_PREFIX_PATH is set in CMakeLists.txt
+static const QStringList installedCodes = { "cs", "de", "en", "es", "fi", "fr", "it", "nl", "pl", "pt", "ru", "sk",
+    "sv", "uk" };
+
+void ut_layoutsModel::installedLayouts()
+{
+    KeyboardsLayoutModel* keyboardModel = new KeyboardsLayoutModel(this);
+    QStringList codes;
+    for (int row = 0; row < keyboardModel->rowCount(QModelIndex()); row++) {
+        codes << keyboardModel->data(keyboardModel->index(row), Qt::UserRole).toString();
+    }
+    QCOMPARE(codes, installedCodes);
+    delete keyboardModel;
+}
+
+void ut_layoutsModel::layout_data()
+{
+    QTest::addColumn<QString>("code");
+    QTest::addColumn<QString>("row1");
+    QTest::addColumn<QString>("row2");
+    QTest::addColumn<QString>("row3");
+
+    QTest::newRow("cs") << QString("cs") << QString("qwertzuiop") << QString("asdfghjkl") << QString("yxcvbnm");
+    QTest::newRow("de") << QString("de") << QString("qwertzuiopü") << QString("asdfghjklöä") << QString("yxcvbnm");
+    QTest::newRow("en") << QString("en") << QString("qwertyuiop") << QString("asdfghjkl") << QString("zxcvbnm");
+    QTest::newRow("es") << QString("es") << QString("qwertyuiop") << QString("asdfghjklñ") << QString("zxcvbnm");
+    QTest::newRow("fi") << QString("fi") << QString("qwertyuiopå") << QString("asdfghjklöä") << QString("zxcvbnm");
+    QTest::newRow("fr") << QString("fr") << QString("azertyuiop") << QString("qsdfghjklm") << QString("wxcvbn'");
+    QTest::newRow("it") << QString("it") << QString("qwertyuiop") << QString("asdfghjkl") << QString("zxcvbnm");
+    QTest::newRow("nl") << QString("nl") << QString("qwertyuiop") << QString("asdfghjkl") << QString("zxcvbnm");
+    QTest::newRow("pl") << QString("pl") << QString("qwertyuiop") << QString("asdfghjkl") << QString("zxcvbnm");
+    QTest::newRow("pt") << QString("pt") << QString("qwertyuiop") << QString("asdfghjkl") << QString("zxcvbnm");
+    QTest::newRow("ru") << QString("ru") << QString("йцукенгшщзх") << QString("фывапролджэ") << QString("ячсмитьбю");
+    QTest::newRow("sk") << QString("sk") << QString("qwertzuiop") << QString("asdfghjkl") << QString("yxcvbnm");
+    QTest::newRow("sv") << QString("sv") << QString("qwertyuiopå") << QString("asdfghjklöä") << QString("zxcvbnm");
+    QTest::newRow("uk") << QString("uk") << QString("йцукенгшщзх") << QString("фівапролджє") << QString("ячсмитьбю");
+}
+
+void ut_layoutsModel::layout()
+{
+    QFETCH(QString, code);
+    QFETCH(QString, row1);
+    QFETCH(QString, row2);
+    QFETCH(QString, row3);
+
+    KeyboardsLayoutModel* keyboardModel = new KeyboardsLayoutModel(this);
+    QJsonObject keyboard = keyboardModel->getKeyboardByCode(code);
+    delete keyboardModel;
+
+    QCOMPARE(keyboard.value("code").toString(), code);
+    QVERIFY(!keyboard.value("name").toString().isEmpty());
+    QVERIFY(!keyboard.value("local_name").toString().isEmpty());
+
+    const QStringList rows = { row1, row2, row3 };
+    for (int row = 0; row < rows.size(); row++) {
+        const QString rowName = "row" + QString::number(row + 1);
+        const QJsonArray keys = keyboard.value(rowName).toArray();
+        const QJsonArray accents = keyboard.value("accents_" + rowName).toArray();
+        QString letters;
+        for (const QJsonValue& key : keys) {
+            // The letter, then the symbols of the two symbol views
+            QCOMPARE(key.toString().size(), 3);
+            letters += key.toString().at(0);
+        }
+        QCOMPARE(letters, rows.at(row));
+        // The QML takes the accents of a key by its index
+        QCOMPARE(accents.size(), keys.size());
+        for (int i = 0; i < accents.size(); i++) {
+            const QString keyAccents = accents.at(i).toString();
+            // The popup starts with the letter itself
+            if (!keyAccents.isEmpty()) {
+                QVERIFY2(keyAccents.size() > 1 && keyAccents.at(0) == letters.at(i),
+                    qPrintable(rowName + " key " + letters.at(i) + ": " + keyAccents));
+            }
+        }
+    }
 }
 
 void ut_layoutsModel::cleanup()
