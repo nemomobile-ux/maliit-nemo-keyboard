@@ -1,0 +1,23 @@
+# Every layout loads and types the first and the last key of its first row, portrait 720x1080 (row 1 at y 840). The
+# layouts without a presage database (/usr/share/presage/database_CODE.db, e.g. fi, ru) aborted the keyboard.
+js __window.width = 720
+js __window.height = 1080
+js keyboardLoader.item.collapsed = false
+js Qt.createQmlObject("import Nemo.Configuration; ConfigurationValue { key: '/home/glacier/keyboard/enabledLayouts' }", keyboardLoader).value = "en;fi;ru"
+wait 1000
+# The keyboard gets the enabled layouts from dconf a little later: set the layout until it is taken
+waitfor (__steps.item("keyboard").lastKeyboardLayout = "fi", __steps.item("keyboard").keyboardLayout["code"] === "fi")
+wait 200
+tap 20 840
+tap 700 840
+expect MInputMethodQuick.surroundingText.endsWith("qå")
+waitfor (__steps.item("keyboard").lastKeyboardLayout = "ru", __steps.item("keyboard").keyboardLayout["code"] === "ru")
+wait 200
+tap 20 840
+tap 700 840
+expect MInputMethodQuick.surroundingText.endsWith("йх")
+waitfor (__steps.item("keyboard").lastKeyboardLayout = "en", __steps.item("keyboard").keyboardLayout["code"] === "en")
+wait 200
+tap 20 840
+tap 700 840
+expect MInputMethodQuick.surroundingText.endsWith("qp")

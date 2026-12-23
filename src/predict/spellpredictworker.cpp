@@ -28,12 +28,14 @@
 #include "spellpredictworker.h"
 
 #include <QDebug>
+#include <QFile>
 
 SpellPredictWorker::SpellPredictWorker(QObject* parent)
     : QObject(parent)
     , m_candidatesContext()
     , m_presageCandidates(CandidatesCallback(m_candidatesContext))
     , m_presage(&m_presageCandidates)
+    , m_presageDatabase(false)
     , m_spellChecker()
     , m_limit(5)
 {
@@ -59,6 +61,11 @@ void SpellPredictWorker::parsePredictionText(const QString& surroundingLeft, con
     } else if (m_spellChecker.spell(preedit)) {
         // If the user input is spelt correctly add it to the start of the predictions
         list << preedit;
+    }
+
+    if (!m_presageDatabase) {
+        Q_EMIT newPredictionSuggestions(origPreedit, list);
+        return;
     }
 
     try {
@@ -90,6 +97,12 @@ void SpellPredictWorker::setLanguage(QString locale)
     QString fullPath("/usr/share/presage/" + dbFileName);
     m_spellChecker.setLanguage(locale);
     m_spellChecker.setEnabled(true);
+
+    m_presageDatabase = QFile::exists(fullPath);
+    if (!m_presageDatabase) {
+        qWarning() << "No presage database" << fullPath << "- only the spell checker suggests words";
+        return;
+    }
 
     try {
         m_presage.config("Presage.Predictors.DefaultSmoothedNgramPredictor.DBFILENAME", fullPath.toLatin1().data());
