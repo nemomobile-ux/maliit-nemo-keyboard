@@ -19,6 +19,13 @@ wait 200
 shot 01-phone-number-no-bar
 js MInputMethodQuick.contentType = 1
 expect __steps.item("keyboard").height === 288
+# Email address and web address fields (EmailContentType 3, UrlContentType 4) neither
+js MInputMethodQuick.contentType = 3
+wait 200
+expect __steps.item("keyboard").height === 288
+js MInputMethodQuick.contentType = 4
+wait 200
+expect __steps.item("keyboard").height === 288
 js MInputMethodQuick.contentType = 0
 waitfor __steps.item("keyboard").height === 360
 expect JSON.stringify(MInputMethodQuick.inputMethodArea) === JSON.stringify(Qt.rect(0, 720, 720, 360))

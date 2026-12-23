@@ -60,10 +60,11 @@ Item {
 
     property Item layout
     property bool portraitMode
-    // The suggestion bar takes room above the keys only where words are suggested: not in number and phone number
-    // fields, not with prediction off
+    // The suggestion bar takes room above the keys only where words are suggested: not in number, phone number, email
+    // address and web address fields (Maliit content types 1-4), not with prediction off. Dictionary words don't help
+    // in an address, and a tapped suggestion would add a space.
     readonly property bool suggestionBar: MInputMethodQuick.predictionEnabled
-                                          && MInputMethodQuick.contentType !== 1 && MInputMethodQuick.contentType !== 2
+                                          && (MInputMethodQuick.contentType < 1 || MInputMethodQuick.contentType > 4)
 
     signal swipedDown()
 
