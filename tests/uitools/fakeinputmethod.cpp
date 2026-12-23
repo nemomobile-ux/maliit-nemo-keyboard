@@ -147,6 +147,17 @@ void FakeInputMethod::sendKey(int key, int modifiers, const QString& text, int t
     emit cursorPositionChanged();
 }
 
+void FakeInputMethod::clearText()
+{
+    m_surroundingText.clear();
+    m_cursorPosition = 0;
+    m_anchorPosition = 0;
+    m_lastCommit.clear();
+    emit lastCommitChanged();
+    emit surroundingTextChanged();
+    emit cursorPositionChanged();
+}
+
 void FakeInputMethod::activateActionKey()
 {
     sendCommit(QStringLiteral("\n"));
