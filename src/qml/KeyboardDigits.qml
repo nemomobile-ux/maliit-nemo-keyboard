@@ -104,7 +104,10 @@ Column {
     Row { //Row 4
         anchors.horizontalCenter: parent.horizontalCenter
 
+        // International phone numbers start with + (content type 2: phone number)
         DigitKey {
+            id: plusKey
+            caption: MInputMethodQuick.contentType === 2 ? "+" : ""
         }
         DigitKey {
             caption: "0"

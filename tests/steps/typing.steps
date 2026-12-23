@@ -35,3 +35,12 @@ expect MInputMethodQuick.surroundingText === saved.slice(0, -1)
 tap 360 1056
 expect MInputMethodQuick.surroundingText === saved
 waitfor __steps.item("predictionList") === null
+# A phone number field (Qt.ImhDialableCharactersOnly, Maliit.PhoneNumberContentType 2) gets the digits layout with a
+# + key
+js MInputMethodQuick.contentType = 2
+waitfor __steps.item("vkb_digits") !== null
+js saved = MInputMethodQuick.surroundingText
+click plusKey
+expect MInputMethodQuick.surroundingText === saved + "+"
+wait 200
+shot 03-phone-number

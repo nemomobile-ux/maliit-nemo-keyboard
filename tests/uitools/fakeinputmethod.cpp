@@ -63,6 +63,15 @@ int FakeInputMethod::contentType() const
     return m_contentType;
 }
 
+void FakeInputMethod::setContentType(int contentType)
+{
+    if (m_contentType == contentType) {
+        return;
+    }
+    m_contentType = contentType;
+    emit contentTypeChanged();
+}
+
 bool FakeInputMethod::predictionEnabled() const
 {
     return true;
