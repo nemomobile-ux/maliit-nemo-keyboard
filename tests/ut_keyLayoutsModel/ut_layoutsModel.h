@@ -30,6 +30,7 @@ private slots:
     void enabledKeyboards();
     void lastLeyboardLayout();
     void keepLastLayout();
+    void readFilesOnce();
     void installedLayouts();
     void layout_data();
     void layout();

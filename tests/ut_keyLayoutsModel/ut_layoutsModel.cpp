@@ -22,6 +22,7 @@
 #include <QDir>
 #include <QJsonArray>
 #include <QJsonObject>
+#include <QTemporaryDir>
 #include <QtTest/QtTest>
 #include <src/keyboardslayoutmodel.h>
 
@@ -82,6 +83,27 @@ void ut_layoutsModel::keepLastLayout()
     QTest::qWait(200);
     QCOMPARE(keyboardModel->enabledKeyboards(), QStringList({ "en" }));
     QCOMPARE(keyboardModel->lastKeyboardLayout(), QString("en"));
+    delete keyboardModel;
+}
+
+// The model reads each layout file when it is made, not again for every row or layout switch
+void ut_layoutsModel::readFilesOnce()
+{
+    QTemporaryDir prefix;
+    const QString layoutsDir = prefix.path() + "/usr/share/glacier-keyboard/layouts";
+    QVERIFY(QDir().mkpath(layoutsDir));
+    QVERIFY(QFile::copy(qEnvironmentVariable("KEYBOARD_PREFIX_PATH") + "/usr/share/glacier-keyboard/layouts/en.json",
+        layoutsDir + "/en.json"));
+
+    const QByteArray sourcePrefix = qgetenv("KEYBOARD_PREFIX_PATH");
+    qputenv("KEYBOARD_PREFIX_PATH", prefix.path().toUtf8());
+    KeyboardsLayoutModel* keyboardModel = new KeyboardsLayoutModel(this);
+    qputenv("KEYBOARD_PREFIX_PATH", sourcePrefix);
+    QVERIFY(QFile::remove(layoutsDir + "/en.json"));
+
+    QCOMPARE(keyboardModel->rowCount(QModelIndex()), 1);
+    QCOMPARE(keyboardModel->data(keyboardModel->index(0), Qt::UserRole).toString(), QString("en"));
+    QCOMPARE(keyboardModel->getKeyboardByCode("en").value("row1").toArray().size(), 10);
     delete keyboardModel;
 }
 
