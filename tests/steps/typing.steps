@@ -6,6 +6,26 @@ js __window.height = 1080
 js keyboardLoader.item.collapsed = false
 wait 1000
 shot 01-keyboard
+# The keyboard is a third of the screen: the suggestion bar (a fifth) above the keys. The application gets the
+# whole keyboard as its input method area.
+expect __steps.item("keyboard").height === 360
+expect JSON.stringify(MInputMethodQuick.inputMethodArea) === JSON.stringify(Qt.rect(0, 720, 720, 360))
+# A number or a phone number field and a field without prediction get no suggestions: no bar, the application
+# gets only the keys (Maliit.NumberContentType 1, PhoneNumberContentType 2)
+js MInputMethodQuick.contentType = 2
+waitfor __steps.item("keyboard").height === 288
+expect JSON.stringify(MInputMethodQuick.inputMethodArea) === JSON.stringify(Qt.rect(0, 792, 720, 288))
+wait 200
+shot 01-phone-number-no-bar
+js MInputMethodQuick.contentType = 1
+expect __steps.item("keyboard").height === 288
+js MInputMethodQuick.contentType = 0
+waitfor __steps.item("keyboard").height === 360
+expect JSON.stringify(MInputMethodQuick.inputMethodArea) === JSON.stringify(Qt.rect(0, 720, 720, 360))
+js MInputMethodQuick.setPredictionEnabled(false)
+waitfor __steps.item("keyboard").height === 288
+js MInputMethodQuick.setPredictionEnabled(true)
+waitfor __steps.item("keyboard").height === 360
 # h e l
 tap 432 912
 tap 180 840

@@ -60,6 +60,10 @@ Item {
 
     property Item layout
     property bool portraitMode
+    // The suggestion bar takes room above the keys only where words are suggested: not in number and phone number
+    // fields, not with prediction off
+    readonly property bool suggestionBar: MInputMethodQuick.predictionEnabled
+                                          && MInputMethodQuick.contentType !== 1 && MInputMethodQuick.contentType !== 2
 
     signal swipedDown()
 
@@ -87,7 +91,8 @@ Item {
 
     InputHandler {
         id: inputHandler
-        onPreeditChanged: spellchecker.check(preedit)
+        // No suggestions without the bar, e.g. in a password field without prediction
+        onPreeditChanged: spellchecker.check(keyboard.suggestionBar ? preedit : "")
     }
 
     Popper {
@@ -104,7 +109,7 @@ Item {
     SpellChecker{
         id: spellchecker
         width: parent.width
-        height: parent.height/5
+        height: keyboard.suggestionBar ? parent.height/5 : 0
         limit: 3
         language: keyboardLayout["code"]
         onPredictionApplied: inputHandler.preedit = ""
@@ -119,7 +124,7 @@ Item {
     Item{
         id: keysArea
         width: parent.width
-        height: parent.height/5*4
+        height: keyboard.suggestionBar ? parent.height/5*4 : parent.height
 
         anchors.top: spellchecker.bottom
 
