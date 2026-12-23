@@ -38,4 +38,7 @@ FunctionKey {
     icon: "icons/icon-enter.svg"
     repeat: true
     key: Qt.Key_Return
+    // The app can disable the key (Sailfish EnterKey.enabled): it is dimmed and takes no touch
+    enabled: MInputMethodQuick.actionKeyOverride.enabled
+    opacity: enabled ? 1 : 0.4
 }
