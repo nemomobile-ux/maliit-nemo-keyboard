@@ -54,7 +54,8 @@ Column {
 
     property int totalCharButtons: Math.max(keyboardLayout["row1"].length, keyboardLayout["row2"].length, keyboardLayout["row3"].length)
 
-    property int keyHeight: keyArea.height / 4
+    // Four rows between the top and the bottom padding
+    property int keyHeight: (keyArea.height - topPadding - bottomPadding) / 4
     property int keyWidth: (keyArea.width-leftPadding*(totalCharButtons+1))/totalCharButtons
 
     function changeCurrentKeyboard() {
