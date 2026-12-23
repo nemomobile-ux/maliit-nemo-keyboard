@@ -2,6 +2,7 @@
 
 FakeInputMethod::FakeInputMethod(QObject* parent)
     : QObject { parent }
+    , m_appOrientation(0)
     , m_surroundingTextValid(true)
     , m_cursorPosition(0)
     , m_anchorPosition(0)
@@ -26,7 +27,16 @@ int FakeInputMethod::screenHeight() const
 
 int FakeInputMethod::appOrientation() const
 {
-    return 0;
+    return m_appOrientation;
+}
+
+void FakeInputMethod::setAppOrientation(int appOrientation)
+{
+    if (m_appOrientation == appOrientation) {
+        return;
+    }
+    m_appOrientation = appOrientation;
+    emit appOrientationChanged();
 }
 
 bool FakeInputMethod::isActive() const
