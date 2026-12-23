@@ -11,9 +11,11 @@ PredictorModel::PredictorModel(QObject* parent)
     m_hash.insert(Qt::UserRole, QByteArray("index"));
     m_hash.insert(Qt::UserRole + 1, QByteArray("predictionText"));
 
-    m_spellPredictThread = new QThread();
+    m_spellPredictThread = new QThread(this);
     m_spellPredictWorker = new SpellPredictWorker();
     m_spellPredictWorker->moveToThread(m_spellPredictThread);
+    // The worker goes in its own thread when the thread ends
+    connect(m_spellPredictThread, &QThread::finished, m_spellPredictWorker, &QObject::deleteLater);
 
     connect(m_spellPredictWorker, &SpellPredictWorker::newSpellingSuggestions, this, &PredictorModel::spellCheckFinishedProcessing);
 
@@ -29,7 +31,6 @@ PredictorModel::PredictorModel(QObject* parent)
 
 PredictorModel::~PredictorModel()
 {
-    m_spellPredictWorker->deleteLater();
     m_spellPredictThread->quit();
     m_spellPredictThread->wait();
 }

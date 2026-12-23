@@ -22,6 +22,7 @@ class ut_predictorModel : public QObject {
     Q_OBJECT
 private slots:
     void invalidIndex();
+    void threadOwner();
 };
 
 // A view may ask for an index that is not in the model: it gets no value, and no word outside the list
@@ -33,6 +34,17 @@ void ut_predictorModel::invalidIndex()
     QCOMPARE(model.data(model.index(1), Qt::UserRole + 1).toString(), QString("work"));
     QVERIFY(!model.data(QModelIndex(), Qt::UserRole).isValid());
     QVERIFY(!model.data(QModelIndex(), Qt::UserRole + 1).isValid());
+}
+
+// The model owns the thread of the spell checker: it goes with the model, with the worker in it
+void ut_predictorModel::threadOwner()
+{
+    PredictorModel* model = new PredictorModel();
+    QPointer<QThread> thread = model->findChild<QThread*>();
+    QVERIFY(thread);
+    QVERIFY(thread->isRunning());
+    delete model;
+    QVERIFY(thread.isNull());
 }
 
 QTEST_MAIN(ut_predictorModel)
