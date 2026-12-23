@@ -43,6 +43,8 @@ KeyBase  {
     property string symView
     property string symView2
     property string accents
+    // The accents in the case of the letter
+    readonly property string accentCaptions: isShifted ? accents.toUpperCase() : accents
     property alias text: key_label.text
     key: Qt.Key_Multi_key
 
@@ -77,19 +79,14 @@ KeyBase  {
     }
 
     function showMeMore() {
-        if(accents != "") {
+        if (accents != "" && !inSymView) {
             showMore.visible = true
-        }
-    }
-
-    onAccentsChanged: {
-        for(var i=0; i < accents.length; i++) {
-            accentsListModel.append({ "keyData" : accents[i] })
         }
     }
 
     Rectangle {
         id: showMore
+        objectName: "accentPopup"
         height: aCharKey.height
         width: aCharKey.height * accents.length
         color: Theme.accentColor
@@ -112,17 +109,14 @@ KeyBase  {
             onPressed: showMore.visible = false
         }
 
-        ListModel{
-            id: accentsListModel
-        }
-
         Row {
+            objectName: "accentRow"
             Repeater{
-                model: accentsListModel
+                model: accentCaptions.length
                 delegate: Text{
                     width: aCharKey.height
                     height: aCharKey.height
-                    text: keyData
+                    text: accentCaptions[index]
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                     font.family: Theme.fontFamily
@@ -132,7 +126,7 @@ KeyBase  {
                     MouseArea{
                         anchors.fill: parent
                         onClicked: {
-                            MInputMethodQuick.sendCommit(keyData)
+                            MInputMethodQuick.sendCommit(accentCaptions[index])
                             showMore.visible = false
                         }
                     }
