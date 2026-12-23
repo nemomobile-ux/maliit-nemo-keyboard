@@ -53,7 +53,8 @@ KeyBase {
 
     Rectangle {
         id: bgimg
-        color: Theme.accentColor
+        // Darker while pressed, as the character keys
+        color: aFunctKey.pressed ? Qt.darker(Theme.accentColor, 1.5) : Theme.accentColor
 
         anchors {
             fill:parent
