@@ -434,25 +434,64 @@ Item {
         }
     }
 
+    // x, y in the coordinates of keysArea. Every touch on the keys area hits a key: one in the padding around and
+    // between the keys, beside a short row or at the edge of the keyboard takes the nearest key.
     function keyAt(x, y) {
         if (layout === null)
             return null
 
         var item = layout
-        x -= layout.x
-        y -= layout.y
+        let itemX = x - layout.x
+        let itemY = y - layout.y
 
-        while ((item = item.childAt(x, y)) != null) {
+        while ((item = item.childAt(itemX, itemY)) != null) {
             if (typeof item.text !== 'undefined' && typeof item.pressed !== 'undefined') {
                 return item
             }
 
             // Cheaper mapToItem, assuming we're not using anything fancy.
-            x -= item.x
-            y -= item.y
+            itemX -= item.x
+            itemY -= item.y
         }
 
-        return null
+        // A finger that slides off the keyboard chooses nothing
+        if (x < 0 || y < 0 || x > keysArea.width || y > keysArea.height)
+            return null
+
+        // The nearest row first, then the nearest key in it: beside a short row the finger hits a key of that row
+        const keys = []
+        addVisibleKeys(layout, layout.x, layout.y, keys)
+        let nearestKey = null
+        let nearestDx = 0
+        let nearestDy = 0
+        for (let i = 0; i < keys.length; i++) {
+            // The distances from the point to the rectangle of the key
+            const key = keys[i]
+            const dx = Math.max(key.x - x, 0, x - (key.x + key.item.width))
+            const dy = Math.max(key.y - y, 0, y - (key.y + key.item.height))
+            if (nearestKey === null || dy < nearestDy || (dy === nearestDy && dx < nearestDx)) {
+                nearestKey = key.item
+                nearestDx = dx
+                nearestDy = dy
+            }
+        }
+        return nearestKey
+    }
+
+    // Adds the visible keys under item to keys, with their position in keysArea; item is at x, y
+    function addVisibleKeys(item, x, y, keys) {
+        for (let i = 0; i < item.children.length; i++) {
+            const child = item.children[i]
+            if (!child.visible)
+                continue
+
+            if (typeof child.text !== 'undefined' && typeof child.pressed !== 'undefined') {
+                if (child.width > 0 && child.height > 0)
+                    keys.push({ "item": child, "x": x + child.x, "y": y + child.y })
+            } else {
+                addVisibleKeys(child, x + child.x, y + child.y, keys)
+            }
+        }
     }
 
     function resetKeyboard() {

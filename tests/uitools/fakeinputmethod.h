@@ -11,7 +11,7 @@ class FakeInputMethod : public QObject {
     Q_OBJECT
     Q_PROPERTY(int screenWidth READ screenWidth NOTIFY screenWidthChanged)
     Q_PROPERTY(int screenHeight READ screenHeight NOTIFY screenHeightChanged)
-    Q_PROPERTY(int appOrientation READ appOrientation NOTIFY appOrientationChanged)
+    Q_PROPERTY(int appOrientation READ appOrientation WRITE setAppOrientation NOTIFY appOrientationChanged)
     Q_PROPERTY(FakeKeyOverrideQuick* actionKeyOverride READ actionKeyOverride NOTIFY actionKeyOverrideChanged)
     Q_PROPERTY(bool active READ isActive NOTIFY activeChanged)
     Q_PROPERTY(bool surroundingTextValid READ surroundingTextValid NOTIFY surroundingTextValidChanged)
@@ -32,6 +32,8 @@ public:
     int screenWidth() const;
     int screenHeight() const;
     int appOrientation() const;
+    // The tests turn the application as maliit-server reports it: 0, 90, 180 or 270
+    void setAppOrientation(int appOrientation);
     bool isActive() const;
     bool surroundingTextValid() const;
     int cursorPosition() const;
