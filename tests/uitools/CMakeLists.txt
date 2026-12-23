@@ -25,7 +25,7 @@ file(CREATE_LINK /usr/share/hunspell ${UI_STEPS_PREFIX}/usr/share/hunspell SYMBO
 
 set(UI_STEPS_HOME ${CMAKE_CURRENT_BINARY_DIR}/ui-steps-home)
 # presage keeps its user database in HOME/.presage and aborts when it cannot create it
-file(MAKE_DIRECTORY ${UI_STEPS_HOME})
+file(MAKE_DIRECTORY ${UI_STEPS_HOME} ${UI_STEPS_HOME}-layouts)
 # A private session bus for dconf: without one the keyboard may lose its layout setting
 add_test(NAME ui_steps COMMAND dbus-run-session -- $<TARGET_FILE:glacier-keyboardtest>)
 set_tests_properties(ui_steps PROPERTIES
@@ -36,4 +36,16 @@ GLACIER_TEST_DIR=${CMAKE_BINARY_DIR}/screenshots;\
 KEYBOARD_PREFIX_PATH=${UI_STEPS_PREFIX};\
 HOME=${UI_STEPS_HOME};XDG_CONFIG_HOME=${UI_STEPS_HOME}/.config;\
 XDG_DATA_HOME=${UI_STEPS_HOME}/.local/share;XDG_CACHE_HOME=${UI_STEPS_HOME}/.cache"
+    ENVIRONMENT_MODIFICATION "QML_IMPORT_PATH=path_list_prepend:${CMAKE_BINARY_DIR}")
+
+# Each layout types its keys, also without a presage database
+add_test(NAME ui_steps_layouts COMMAND dbus-run-session -- $<TARGET_FILE:glacier-keyboardtest>)
+set_tests_properties(ui_steps_layouts PROPERTIES
+    TIMEOUT 120
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;\
+GLACIER_TEST_STEPS=${CMAKE_SOURCE_DIR}/tests/steps/layouts.steps;\
+GLACIER_TEST_DIR=${CMAKE_BINARY_DIR}/screenshots;\
+KEYBOARD_PREFIX_PATH=${UI_STEPS_PREFIX};\
+HOME=${UI_STEPS_HOME}-layouts;XDG_CONFIG_HOME=${UI_STEPS_HOME}-layouts/.config;\
+XDG_DATA_HOME=${UI_STEPS_HOME}-layouts/.local/share;XDG_CACHE_HOME=${UI_STEPS_HOME}-layouts/.cache"
     ENVIRONMENT_MODIFICATION "QML_IMPORT_PATH=path_list_prepend:${CMAKE_BINARY_DIR}")

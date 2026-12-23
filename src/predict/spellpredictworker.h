@@ -61,6 +61,8 @@ private:
     std::string m_candidatesContext;
     CandidatesCallback m_presageCandidates;
     Presage m_presage;
+    // presage aborts the keyboard when the database of the language is missing
+    bool m_presageDatabase;
     SpellChecker m_spellChecker;
     int m_limit;
     QMap<QString, QString> m_overrides;
