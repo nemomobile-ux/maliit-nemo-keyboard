@@ -123,6 +123,11 @@ bool KeyboardsLayoutModel::isKeyboardLayoutEnabled(QString code) const
 
 void KeyboardsLayoutModel::setKeyboardLayoutEnabled(QString code, bool enabled)
 {
+    // The keyboard needs a layout: the last one stays on
+    if (!enabled && enabledKeyboards() == QStringList({ code })) {
+        qWarning() << "The last keyboard layout" << code << "stays on";
+        return;
+    }
     if (isKeyboardLayoutEnabled(code) != enabled) {
         beginResetModel();
         QStringList enabledLayouts = m_enabledLayoutConfigItem.value().toString().split(";", Qt::SkipEmptyParts);
