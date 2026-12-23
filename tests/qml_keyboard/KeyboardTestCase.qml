@@ -47,6 +47,15 @@ TestCase {
         releaseAll()
     }
 
+    // The application turns, as maliit-server reports it
+    function turn(angle) {
+        MInputMethodQuick.appOrientation = angle
+        tryVerify(function() { return keyboard.height > 0 && keyboard.y === -keyboard.height }, 5000,
+                  "the keyboard slides in")
+        // The rows place their keys in the next frame
+        wait(100)
+    }
+
     function releaseAll() {
         for (var id in pointsDown) {
             touches.release(Number(id), testCase, pointsDown[id].x, pointsDown[id].y).commit()
