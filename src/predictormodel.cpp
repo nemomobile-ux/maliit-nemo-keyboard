@@ -36,7 +36,7 @@ PredictorModel::~PredictorModel()
 
 QVariant PredictorModel::data(const QModelIndex& index, int role) const
 {
-    if (!index.isValid() && index.row() > m_predictedWords.count()) {
+    if (!index.isValid() || index.row() >= m_predictedWords.size()) {
         return QVariant();
     }
 
