@@ -43,4 +43,13 @@ KeyboardTestCase {
         touches.release(0, enterKey, point.x, point.y).commit()
         compare(typedText(), "")
     }
+
+    // A held Enter key activates the action once, it does not repeat: a messaging app sends the message once
+    function test_heldEnterKey() {
+        var enter = functionKey(Qt.Key_Return)
+        press(0, enter)
+        wait(1300)
+        release(0, enter)
+        compare(typedText(), "\n")
+    }
 }
