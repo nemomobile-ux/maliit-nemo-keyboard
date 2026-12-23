@@ -148,8 +148,8 @@ Column {
         PortraitCharacterKey {
             id: commaPutton
             width: keyArea.width / 10
-            caption: ","
-            captionShifted: ","
+            caption: keyboard.commaKeyCaption
+            captionShifted: keyboard.commaKeyCaption
         }
 
         PortraitCharacterKey {

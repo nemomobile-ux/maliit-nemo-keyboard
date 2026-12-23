@@ -151,8 +151,8 @@ Column {
 
         LandscapeCharacterKey {
             width: keyArea.width / 10
-            caption: ","
-            captionShifted: ","
+            caption: keyboard.commaKeyCaption
+            captionShifted: keyboard.commaKeyCaption
         }
         LandscapeCharacterKey {
             width: (enabledKeyboards.length > 1) ? keyArea.width/2 : keyArea.width/2+(keyArea.width/10)

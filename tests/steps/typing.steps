@@ -19,6 +19,27 @@ tap 120 756
 expect MInputMethodQuick.lastCommit.length > 1 && MInputMethodQuick.lastCommit.endsWith(" ")
 expect MInputMethodQuick.surroundingText === MInputMethodQuick.lastCommit
 waitfor __steps.item("predictionList") === null
+# The key left of the space bar: @ in an email address field (Qt.ImhEmailCharactersOnly, Maliit.EmailContentType 3),
+# / in a web address field (Qt.ImhUrlCharactersOnly, Maliit.UrlContentType 4), else the comma
+js MInputMethodQuick.contentType = 3
+js saved = MInputMethodQuick.surroundingText
+wait 500
+shot 02-email
+tap 108 1056
+expect MInputMethodQuick.surroundingText === saved + "@"
+js MInputMethodQuick.contentType = 4
+wait 500
+shot 02-url
+tap 108 1056
+expect MInputMethodQuick.surroundingText === saved + "@/"
+js MInputMethodQuick.contentType = 0
+wait 500
+tap 108 1056
+expect MInputMethodQuick.surroundingText === saved + "@/,"
+tap 645 984
+tap 645 984
+tap 645 984
+expect MInputMethodQuick.surroundingText === saved
 js saved = MInputMethodQuick.surroundingText
 # w o r: the suggestion replaces only "wor", not the word before
 tap 108 840
