@@ -97,7 +97,7 @@ Item {
 
         switch (angle) {
         case 0:
-            y = MInputMethodQuick.screenHeight - vkb_landscape.height
+            y = MInputMethodQuick.screenHeight - keyboard.height
         case 180:
             x = (MInputMethodQuick.screenWidth - vkb_landscape.width) / 2
             width = keyboard.width
@@ -106,7 +106,7 @@ Item {
             break;
 
         case 270:
-            x = MInputMethodQuick.screenWidth - vkb_portrait.height
+            x = MInputMethodQuick.screenWidth - keyboard.height
         case 90:
             y = (MInputMethodQuick.screenHeight - vkb_portrait.width) / 2
             width = keyboard.height
@@ -141,14 +141,17 @@ Item {
             id: keyboard
             layout: root.landscape ? vkb_landscape : vkb_portrait
             width: root.landscape ? MInputMethodQuick.screenHeight : MInputMethodQuick.screenWidth
-            height: root.landscape ? canvas.width/2 : canvas.height/3
+            // Without the suggestion bar (a fifth of the height) the keyboard is as high as its keys
+            height: (root.landscape ? canvas.width/2 : canvas.height/3) * (keyboard.suggestionBar ? 1 : 4/5)
             anchors.horizontalCenter: parent.horizontalCenter
 
             portraitMode: portraitLayout
 
             onHeightChanged: {
-                if (canvas.shown)
+                if (canvas.shown) {
                     y = -height
+                    canvas.updateIMArea()
+                }
             }
             onSwipedDown: canvas.collapsed = true
 

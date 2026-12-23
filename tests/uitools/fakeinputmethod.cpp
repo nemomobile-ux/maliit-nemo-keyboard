@@ -7,6 +7,7 @@ FakeInputMethod::FakeInputMethod(QObject* parent)
     , m_anchorPosition(0)
     , m_hasSelection(false)
     , m_contentType(0)
+    , m_predictionEnabled(true)
     , m_autoCapitalizationEnabled(false)
     , m_hiddenText(false)
     , m_actionKeyOverride(QSharedPointer<FakeKeyOverrideQuick>(new FakeKeyOverrideQuick(this)))
@@ -74,7 +75,16 @@ void FakeInputMethod::setContentType(int contentType)
 
 bool FakeInputMethod::predictionEnabled() const
 {
-    return true;
+    return m_predictionEnabled;
+}
+
+void FakeInputMethod::setPredictionEnabled(bool enabled)
+{
+    if (m_predictionEnabled == enabled) {
+        return;
+    }
+    m_predictionEnabled = enabled;
+    emit predictionEnabledChanged();
 }
 
 bool FakeInputMethod::autoCapitalizationEnabled() const
@@ -142,9 +152,18 @@ void FakeInputMethod::activateActionKey()
     sendCommit(QStringLiteral("\n"));
 }
 
+QRectF FakeInputMethod::inputMethodArea() const
+{
+    return m_inputMethodArea;
+}
+
 void FakeInputMethod::setInputMethodArea(const QRectF& area)
 {
-    Q_UNUSED(area)
+    if (m_inputMethodArea == area) {
+        return;
+    }
+    m_inputMethodArea = area;
+    emit inputMethodAreaChanged();
 }
 
 void FakeInputMethod::setScreenRegion(const QRectF& region)
