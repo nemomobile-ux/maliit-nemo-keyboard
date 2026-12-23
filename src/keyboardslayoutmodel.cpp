@@ -29,11 +29,13 @@ KeyboardsLayoutModel::KeyboardsLayoutModel(QObject* parent)
 #ifdef UNIT_TEST
     : m_enabledLayoutConfigItem("/tests/glacier/keyboard/enabledLayouts")
     , m_lastKeyboardLayout("/tests/glacier/keyboard/lastKeyboard")
+    , m_digitRow("/tests/glacier/keyboard/digitRow")
     , m_contentType(0)
     , m_layoutsDir(qEnvironmentVariable("KEYBOARD_PREFIX_PATH") + "/usr/share/glacier-keyboard/layouts")
 #else
     : m_enabledLayoutConfigItem("/home/glacier/keyboard/enabledLayouts")
     , m_lastKeyboardLayout("/home/glacier/keyboard/lastKeyboard")
+    , m_digitRow("/home/glacier/keyboard/digitRow")
     , m_contentType(0)
     , m_layoutsDir(qEnvironmentVariable("KEYBOARD_PREFIX_PATH") + "/usr/share/glacier-keyboard/layouts")
 #endif
@@ -65,6 +67,8 @@ KeyboardsLayoutModel::KeyboardsLayoutModel(QObject* parent)
         m_lastKeyboardLayout.set("en");
         m_lastKeyboardLayout.sync();
     }
+
+    connect(&m_digitRow, &MDConfItem::valueChanged, this, &KeyboardsLayoutModel::digitRowChanged);
 }
 
 int KeyboardsLayoutModel::rowCount(const QModelIndex& parent) const
@@ -215,4 +219,19 @@ QJsonObject KeyboardsLayoutModel::getKeyboardByCode(QString code)
     }
 
     return keyboard;
+}
+
+bool KeyboardsLayoutModel::digitRow() const
+{
+    return m_digitRow.value(false).toBool();
+}
+
+void KeyboardsLayoutModel::setDigitRow(bool enabled)
+{
+    if (enabled == digitRow()) {
+        return;
+    }
+    m_digitRow.set(enabled);
+    m_digitRow.sync();
+    emit digitRowChanged();
 }

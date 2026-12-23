@@ -35,16 +35,27 @@ Page {
         id: keyboardModel
     }
 
+    RightCheckBox {
+        id: digitRowCheck
+        width: parent.width
+        anchors{
+            top: parent.top
+            topMargin: Theme.itemSpacingLarge
+        }
+        label: qsTr("Row of digits")
+        checked: keyboardModel.digitRow
+        onClicked: keyboardModel.digitRow = checked
+    }
+
     ListView{
         id: keyboardList
         width: parent.width
-        height: parent.height
+        height: parent.height - digitRowCheck.height - Theme.itemSpacingLarge
 
         model: keyboardModel
 
         anchors{
-            top: parent.top
-            topMargin: Theme.itemSpacingLarge
+            top: digitRowCheck.bottom
             left: parent.left
         }
 

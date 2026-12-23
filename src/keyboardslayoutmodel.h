@@ -30,6 +30,8 @@ class KeyboardsLayoutModel : public QAbstractListModel {
     Q_PROPERTY(QStringList enabledKeyboards READ enabledKeyboards NOTIFY enabledKeyboardsChanged)
     Q_PROPERTY(QString lastKeyboardLayout READ lastKeyboardLayout WRITE setLastKeyboardLayout NOTIFY lastKeyboardLayoutChanged)
     Q_PROPERTY(int contentType READ contentType WRITE setContentType NOTIFY contentTypeChanged)
+    // The digit row of the layout above the letters
+    Q_PROPERTY(bool digitRow READ digitRow WRITE setDigitRow NOTIFY digitRowChanged)
 
 public:
     KeyboardsLayoutModel(QObject* parent = nullptr);
@@ -48,6 +50,9 @@ public:
     QString lastKeyboardLayout();
     void setLastKeyboardLayout(QString code);
 
+    bool digitRow() const;
+    void setDigitRow(bool enabled);
+
     int contentType() { return m_contentType; }
     void setContentType(int type);
     QJsonObject getContentTypeLayout(QString jsonString) const;
@@ -56,6 +61,7 @@ signals:
     void enabledKeyboardsChanged();
     void lastKeyboardLayoutChanged();
     void contentTypeChanged();
+    void digitRowChanged();
 
 private:
     QHash<int, QByteArray> m_hash;
@@ -65,6 +71,7 @@ private:
     const QString m_layoutsDir;
     MDConfItem m_enabledLayoutConfigItem;
     MDConfItem m_lastKeyboardLayout;
+    MDConfItem m_digitRow;
     QJsonObject m_keyboardlayout;
 };
 
