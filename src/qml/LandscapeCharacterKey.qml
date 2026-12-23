@@ -33,7 +33,7 @@ import QtQuick
 import Nemo
 
 CharacterKey {
-    width: keyArea.width / 10
+    width: keyArea.width / keyArea.totalCharButtons
     height: keyArea.keyHeight
 
     topPadding: Theme.itemSpacingExtraSmall
