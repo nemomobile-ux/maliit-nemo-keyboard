@@ -139,7 +139,9 @@ Item {
 
         KeyboardBase {
             id: keyboard
-            layout: root.landscape ? vkb_landscape : vkb_portrait
+            // Number and phone number fields (content types 1 and 2) get the digits; the letters follow the turns
+            layout: MInputMethodQuick.contentType == 1 || MInputMethodQuick.contentType == 2
+                    ? vkb_digits : root.landscape ? vkb_landscape : vkb_portrait
             width: root.landscape ? MInputMethodQuick.screenHeight : MInputMethodQuick.screenWidth
             // Without the suggestion bar (a fifth of the height) the keyboard is as high as its keys
             height: (root.landscape ? canvas.width/2 : canvas.height/3) * (keyboard.suggestionBar ? 1 : 4/5)
@@ -154,10 +156,6 @@ Item {
                 }
             }
             onSwipedDown: canvas.collapsed = true
-
-            Component.onCompleted: {
-                keyboard.setKeyboardLayout()
-            }
 
             KeyboardLandscape {
                 id: vkb_landscape
@@ -183,23 +181,6 @@ Item {
                 function onFocusTargetChanged(activeEditor) {
                     if (activeEditor)
                         canvas.resetCollapsed()
-                }
-                function onContentTypeChanged() {
-                    keyboard.setKeyboardLayout()
-                }
-            }
-
-            function setKeyboardLayout() {
-                if(MInputMethodQuick.contentType == 1 || MInputMethodQuick.contentType == 2) {
-                    //Digits and Phone
-                    keyboard.layout = vkb_digits
-                } else {
-                    //Other
-                    if(root.landscape) {
-                        keyboard.layout = vkb_landscape
-                    } else {
-                        keyboard.layout = vkb_portrait
-                    }
                 }
             }
 

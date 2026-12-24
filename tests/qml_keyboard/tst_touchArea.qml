@@ -19,7 +19,6 @@ KeyboardTestCase {
     // The application turns, as maliit-server reports it
     function turn(angle) {
         MInputMethodQuick.appOrientation = angle
-        keyboard.setKeyboardLayout()
         keysArea = keyboard.layout.parent
         tryVerify(function() { return keyboard.height > 0 && keyboard.y === -keyboard.height }, 5000,
                   "the keyboard slides in")
