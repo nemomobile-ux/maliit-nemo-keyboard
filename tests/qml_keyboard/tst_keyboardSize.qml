@@ -1,13 +1,30 @@
 import QtQuick
+import Glacier.Keyboard
 
 // Every key lies inside the keys area: the rows with their padding are as high as the keyboard, in portrait,
-// landscape and on the digit keyboard.
+// landscape and on the digit keyboard; the rows are not wider than the keyboard, in every layout.
 KeyboardTestCase {
     name: "KeyboardSize"
+
+    KeyboardsLayoutModel {
+        id: layoutsModel
+    }
+
+    // The codes of the installed layouts
+    Instantiator {
+        id: layoutCodes
+        model: layoutsModel
+        delegate: QtObject {
+            property string code: model.code
+        }
+    }
 
     function cleanup() {
         releaseAll()
         MInputMethodQuick.contentType = 0
+        keyboard.layout.inSymView = false
+        keyboard.keyboardLayout = layoutsModel.getKeyboardByCode("en")
+        keyboard.enabledKeyboards = ["en"]
         turn(0)
     }
 
@@ -38,7 +55,8 @@ KeyboardTestCase {
         for (let i = 0; i < keys.length; i++) {
             const rect = keys[i].rect
             // Half a pixel for rounding
-            if (rect.y < -0.5 || rect.y + rect.height > layout.height + 0.5) {
+            if (rect.x < -0.5 || rect.y < -0.5 || rect.x + rect.width > layout.width + 0.5
+                    || rect.y + rect.height > layout.height + 0.5) {
                 outside.push(keys[i].name + " " + Math.round(rect.x) + "," + Math.round(rect.y) + " "
                              + Math.round(rect.width) + "x" + Math.round(rect.height))
             }
@@ -59,5 +77,28 @@ KeyboardTestCase {
         turn(data.angle)
         MInputMethodQuick.contentType = data.contentType
         compare(keysOutside(), "", "keys outside " + keyboard.layout.width + "x" + keyboard.layout.height)
+    }
+
+    function test_layouts_data() {
+        const data = []
+        for (let i = 0; i < layoutCodes.count; i++) {
+            const code = layoutCodes.objectAt(i).code
+            for (const angle of [0, 90]) {
+                const orientation = angle === 0 ? " portrait" : " landscape"
+                data.push({ tag: code + orientation, code: code, angle: angle, enabled: [code] })
+                data.push({ tag: code + orientation + " with the language key", code: code, angle: angle,
+                            enabled: [code, "en"] })
+            }
+        }
+        return data
+    }
+
+    function test_layouts(data) {
+        turn(data.angle)
+        keyboard.enabledKeyboards = data.enabled
+        keyboard.keyboardLayout = layoutsModel.getKeyboardByCode(data.code)
+        compare(keysOutside(), "", "letters: keys outside " + keyboard.layout.width + "x" + keyboard.layout.height)
+        keyboard.layout.inSymView = true
+        compare(keysOutside(), "", "symbols: keys outside " + keyboard.layout.width + "x" + keyboard.layout.height)
     }
 }

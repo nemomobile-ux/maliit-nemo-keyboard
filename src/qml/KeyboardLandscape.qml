@@ -56,6 +56,9 @@ Column {
 
     property int totalCharButtons: Math.max(keyboardLayout["row1"].length, keyboardLayout["row2"].length, keyboardLayout["row3"].length)
     property int keyWidth: (keyArea.width-leftPadding*(totalCharButtons+1))/totalCharButtons
+    // Shift and Backspace beside the third row take the rest of the width, at most an eighth each
+    property real sideKeyWidth: Math.min(keyArea.width / 8, (keyArea.width - keyboardLayout["row3"].length
+                                                             * keyArea.width / totalCharButtons) / 2)
 
     function changeCurrentKeyboard() {
         keyboard.changeCurrentKeyboard()
@@ -95,7 +98,7 @@ Column {
         anchors.horizontalCenter: parent.horizontalCenter
 
         ShiftKey {
-            width: keyArea.width / 8
+            width: sideKeyWidth
             height: keyHeight
             topPadding: keyArea.topPadding
             leftPadding: keyArea.leftPadding
@@ -116,7 +119,7 @@ Column {
         }
 
         BackspaceKey {
-            width: keyArea.width / 8
+            width: sideKeyWidth
             height: keyHeight
             topPadding: keyArea.topPadding
             leftPadding: keyArea.leftPadding
@@ -146,7 +149,7 @@ Column {
             onClicked: {
                 keyArea.changeCurrentKeyboard();
             }
-            visible: enabledKeyboards.lenght > 1
+            visible: enabledKeyboards.length > 1
         }
 
 
@@ -156,7 +159,8 @@ Column {
             captionShifted: keyboard.commaKeyCaption
         }
         LandscapeCharacterKey {
-            width: (enabledKeyboards.length > 1) ? keyArea.width/2 : keyArea.width/2+(keyArea.width/10)
+            // The rest of the row
+            width: keyArea.width - 2 * keyArea.width / 8 - (switchKey.visible ? 3 : 2) * keyArea.width / 10
             caption: keyboardLayout["local_name"]
             captionShifted: keyboardLayout["local_name"]
             key: Qt.Key_Space
