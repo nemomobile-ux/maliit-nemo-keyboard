@@ -123,6 +123,15 @@ void ut_layoutsModel::layout()
         QVERIFY2(!keys.isEmpty(), qPrintable(rowName));
         // The QML takes the accents of a key by its index
         QCOMPARE(accents.size(), keys.size());
+        for (const QJsonValue& key : keys) {
+            // The letter (لا in ar has two characters), then one symbol per symbol view
+            QVERIFY2(key.toString().size() >= 3, qPrintable(rowName + " key " + key.toString()));
+            const QString letter = key.toString().chopped(2);
+            for (const QChar character : letter) {
+                QVERIFY2(letter.size() == 1 || character.isLetter() || character.isMark(),
+                    qPrintable(rowName + " key " + key.toString() + ": the letter is " + letter));
+            }
+        }
     }
 }
 
