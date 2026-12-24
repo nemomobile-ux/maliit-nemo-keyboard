@@ -81,7 +81,10 @@ Item {
         }
     }
 
-    function _handleKeyRelease() {
+    // key: the released key; a key pressed after it keeps its timers
+    function _handleKeyRelease(key) {
+        if (key !== undefined && key !== pressedKey)
+            return
         pressedKey = null
         if (handleKeyRelease())
             return
@@ -90,20 +93,24 @@ Item {
         extendedKeyTimer.stop()
     }
 
-    function _handleKeyClick() {
+    // key: the clicked key; the autorepeat clicks the pressed key
+    function _handleKeyClick(key) {
+        if (key === undefined)
+            key = pressedKey
+
         if (handleKeyClick())
             return
 
         var resetShift = !keyboard.layout.isShiftLocked
 
-        if (pressedKey.key === Qt.Key_Shift) {
+        if (key.key === Qt.Key_Shift) {
             resetShift = false
         }
 
         // A held letter types the accent chosen in its popup, or nothing
-        var text = pressedKey.accentsOpen ? pressedKey.accentText : pressedKey.text
+        var text = key.accentsOpen ? key.accentText : key.text
 
-        if ((pressedKey.key === Qt.Key_Multi_key) && (text.length)) {
+        if ((key.key === Qt.Key_Multi_key) && (text.length)) {
             // A letter continues the word, a digit or a punctuation mark ends it. The word changes before the commit:
             // the editor may report its new text during the commit.
             if (text.toLowerCase() !== text.toUpperCase()) {
@@ -112,13 +119,13 @@ Item {
                 preedit = ""
             }
             MInputMethodQuick.sendCommit(text)
-        } else if (pressedKey.key === Qt.Key_Space) {
+        } else if (key.key === Qt.Key_Space) {
             preedit = ""
             MInputMethodQuick.sendCommit(" ")
-        } else if (pressedKey.key === Qt.Key_Return) {
+        } else if (key.key === Qt.Key_Return) {
             preedit = ""
             MInputMethodQuick.activateActionKey()
-        } else if (pressedKey.key === Qt.Key_Backspace) {
+        } else if (key.key === Qt.Key_Backspace) {
             if (MInputMethodQuick.surroundingTextValid && MInputMethodQuick.cursorPosition == 0) {
                 resetShift = false
             }
