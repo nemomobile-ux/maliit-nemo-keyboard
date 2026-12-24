@@ -43,8 +43,11 @@ KeyBase  {
     property string symView
     property string symView2
     property string accents
-    // The accents in the case of the letter
-    readonly property string accentCaptions: isShifted ? accents.toUpperCase() : accents
+    // The accents in the case of the letter, one cell each: a letter without a single capital (ß, "SS") stays
+    readonly property string accentCaptions: isShifted ? Array.from(accents).map(function(letter) {
+        const capital = letter.toUpperCase()
+        return capital.length === 1 ? capital : letter
+    }).join("") : accents
     // The popup with the accents shows while the key is held. The finger chooses one of them: the letter itself at
     // first, none when the finger leaves the key and the popup.
     readonly property bool accentsOpen: showMore.visible
