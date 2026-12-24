@@ -48,7 +48,8 @@ Column {
 
     property int totalCharButtons: 4
 
-    property int keyHeight: keyArea.height / 4
+    // Four rows between the top and the bottom padding
+    property int keyHeight: (keyArea.height - topPadding - bottomPadding) / 4
     property int keyWidth: (keyArea.width-leftPadding*(totalCharButtons+1))/totalCharButtons
 
     Row { //Row 1
@@ -97,7 +98,7 @@ Column {
         }
         BackspaceKey {
             width: keyArea.width / 4
-            height: keyArea.height / 4
+            height: keyHeight
         }
     }
 
@@ -117,7 +118,7 @@ Column {
         EnterKeyItem {
             id: entKey
             width: keyArea.width / 4
-            height: keyArea.height / 4
+            height: keyHeight
         }
     }
 }
