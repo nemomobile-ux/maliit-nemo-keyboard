@@ -19,6 +19,9 @@
 
 #include "ut_layoutsModel.h"
 #include <MDConfItem>
+#include <QDir>
+#include <QJsonArray>
+#include <QJsonObject>
 #include <QtTest/QtTest>
 #include <src/keyboardslayoutmodel.h>
 
@@ -67,6 +70,60 @@ void ut_layoutsModel::lastLeyboardLayout()
     keyboardModel->setKeyboardLayoutEnabled("FF", false);
     QTRY_COMPARE(keyboardModel->lastKeyboardLayout(), QString("en"));
     delete keyboardModel;
+}
+
+// The model reads the layouts of the source tree: KEYBOARD_PREFIX_PATH is set in CMakeLists.txt
+static QStringList sourceLayoutCodes()
+{
+    QStringList codes;
+    const QStringList files = QDir(SOURCE_DIR "/layouts").entryList(QStringList() << "*.json", QDir::Files, QDir::Name);
+    for (const QString& file : files) {
+        codes << file.chopped(5);
+    }
+    return codes;
+}
+
+// Every layout file is in the list, by its code, which is its file name, sorted as on the settings page
+void ut_layoutsModel::installedLayouts()
+{
+    KeyboardsLayoutModel* keyboardModel = new KeyboardsLayoutModel(this);
+    QStringList codes;
+    for (int row = 0; row < keyboardModel->rowCount(QModelIndex()); row++) {
+        codes << keyboardModel->data(keyboardModel->index(row), Qt::UserRole).toString();
+    }
+    QVERIFY(codes.contains("sk"));
+    QCOMPARE(codes, sourceLayoutCodes());
+    delete keyboardModel;
+}
+
+void ut_layoutsModel::layout_data()
+{
+    QTest::addColumn<QString>("code");
+    for (const QString& code : sourceLayoutCodes()) {
+        QTest::newRow(qPrintable(code)) << code;
+    }
+}
+
+void ut_layoutsModel::layout()
+{
+    QFETCH(QString, code);
+
+    KeyboardsLayoutModel* keyboardModel = new KeyboardsLayoutModel(this);
+    QJsonObject keyboard = keyboardModel->getKeyboardByCode(code);
+    delete keyboardModel;
+
+    QCOMPARE(keyboard.value("code").toString(), code);
+    QVERIFY(!keyboard.value("name").toString().isEmpty());
+    QVERIFY(!keyboard.value("local_name").toString().isEmpty());
+
+    for (int row = 1; row <= 3; row++) {
+        const QString rowName = "row" + QString::number(row);
+        const QJsonArray keys = keyboard.value(rowName).toArray();
+        const QJsonArray accents = keyboard.value("accents_" + rowName).toArray();
+        QVERIFY2(!keys.isEmpty(), qPrintable(rowName));
+        // The QML takes the accents of a key by its index
+        QCOMPARE(accents.size(), keys.size());
+    }
 }
 
 void ut_layoutsModel::cleanup()
