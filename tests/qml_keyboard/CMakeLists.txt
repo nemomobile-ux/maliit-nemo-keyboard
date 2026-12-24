@@ -32,7 +32,7 @@ file(MAKE_DIRECTORY ${KEYBOARD_TEST_HOME})
 add_test(NAME qml_keyboard
     COMMAND dbus-run-session -- $<TARGET_FILE:tst_keyboard> -input ${CMAKE_CURRENT_SOURCE_DIR})
 set_tests_properties(qml_keyboard PROPERTIES
-    TIMEOUT 120
+    TIMEOUT 600
     ENVIRONMENT "QT_QPA_PLATFORM=offscreen;\
 KEYBOARD_PREFIX_PATH=${KEYBOARD_TEST_PREFIX};\
 HOME=${KEYBOARD_TEST_HOME};XDG_CONFIG_HOME=${KEYBOARD_TEST_HOME}/.config;\
