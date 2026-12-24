@@ -44,6 +44,8 @@ Item {
     property bool pressed
     property bool repeat
     property string text
+    // What the key shows
+    property string label: text
     property int key: Qt.Key_unknown
     property bool showPopper: true
 

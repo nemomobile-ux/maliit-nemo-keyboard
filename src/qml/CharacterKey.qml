@@ -52,7 +52,9 @@ KeyBase  {
     readonly property string accentText: accentIndex >= 0 ? accentCaptions[accentIndex] : ""
     // Near the right edge of the keyboard the accents go from the key to the left
     property bool accentsRightToLeft
-    property alias text: key_label.text
+    text: (inSymView && symView.length) > 0 ? (inSymView2 ? symView2 : symView)
+                                            : (isShifted ? captionShifted : caption)
+    label: keyboard.layoutModel.keyLabel(text)
     key: Qt.Key_Multi_key
     // The magnified letter would cover the accents
     showPopper: !accentsOpen
@@ -81,8 +83,7 @@ KeyBase  {
         font.styleName: Theme.fontStyleName
         font.pixelSize: aCharKey.height*0.5
         color:Theme.textColor
-        text: (inSymView && symView.length) > 0 ? (inSymView2 ? symView2 : symView)
-                                                : (isShifted ? captionShifted : caption)
+        text: aCharKey.label
     }
 
     Connections{
@@ -138,7 +139,7 @@ KeyBase  {
                 delegate: Text{
                     width: aCharKey.width
                     height: aCharKey.height
-                    text: accentCaptions[index]
+                    text: keyboard.layoutModel.keyLabel(accentCaptions[index])
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                     font.family: Theme.fontFamily

@@ -143,6 +143,15 @@ QStringList KeyboardsLayoutModel::enabledKeyboards()
     return m_enabledLayoutConfigItem.value().toString().split(";", Qt::SkipEmptyParts);
 }
 
+// A combining mark alone (a Thai vowel sign) draws nothing: show it on a dotted circle
+QString KeyboardsLayoutModel::keyLabel(const QString& text) const
+{
+    if (!text.isEmpty() && text.at(0).category() == QChar::Mark_NonSpacing) {
+        return QStringLiteral("\u25CC") + text;
+    }
+    return text;
+}
+
 QString KeyboardsLayoutModel::lastKeyboardLayout()
 {
     return m_lastKeyboardLayout.value().toString();

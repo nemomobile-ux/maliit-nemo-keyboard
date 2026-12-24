@@ -41,6 +41,7 @@ public:
     Q_INVOKABLE bool isKeyboardLayoutEnabled(QString code) const;
     Q_INVOKABLE void setKeyboardLayoutEnabled(QString code, bool enabled);
     Q_INVOKABLE QJsonObject getKeyboardByCode(QString code);
+    Q_INVOKABLE QString keyLabel(const QString& text) const;
 
     QStringList enabledKeyboards();
 

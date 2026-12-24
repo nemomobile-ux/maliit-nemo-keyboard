@@ -65,7 +65,7 @@ Item {
 
         PropertyChanges {
             target: popperText
-            text: target.text
+            text: target.label
         }
 
         PropertyChanges {
