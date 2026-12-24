@@ -82,14 +82,14 @@ KeyBase {
 
     Text {
         id: text
-        anchors.centerIn: parent
-        width: parent.width
+        // Inside the colored part of the key, as large as the letters of the character keys or smaller
+        anchors.fill: bgimg
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         font.family: Theme.fontFamily
         font.styleName: Theme.fontStyleName
-        fontSizeMode: Text.HorizontalFit
-        font.pixelSize: Theme.fontSizeExtraLarge
+        fontSizeMode: Text.Fit
+        font.pixelSize: aFunctKey.height * 0.5
         color: Theme.textColor
         text: caption
     }
