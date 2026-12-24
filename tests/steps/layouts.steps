@@ -3,19 +3,134 @@
 js __window.width = 720
 js __window.height = 1080
 js keyboardLoader.item.collapsed = false
-js Qt.createQmlObject("import Nemo.Configuration; ConfigurationValue { key: '/home/glacier/keyboard/enabledLayouts' }", keyboardLoader).value = "en;fi;ru"
+js Qt.createQmlObject("import Nemo.Configuration; ConfigurationValue { key: '/home/glacier/keyboard/enabledLayouts' }", keyboardLoader).value = "ar;bn;cs;de;en;es;fi;fr;hi;id;it;mr;nl;pa;pl;pt;ru;sk;sv;ta;te;th;tr;uk;ur;vi"
 wait 1000
 # The keyboard gets the enabled layouts from dconf a little later: set the layout until it is taken
+waitfor (__steps.item("keyboard").lastKeyboardLayout = "ar", __steps.item("keyboard").keyboardLayout["code"] === "ar")
+wait 200
+tap 20 840
+tap 700 840
+expect MInputMethodQuick.surroundingText.endsWith("ضج")
+waitfor (__steps.item("keyboard").lastKeyboardLayout = "bn", __steps.item("keyboard").keyboardLayout["code"] === "bn")
+wait 200
+tap 20 840
+tap 700 840
+expect MInputMethodQuick.surroundingText.endsWith("ৌড")
+waitfor (__steps.item("keyboard").lastKeyboardLayout = "cs", __steps.item("keyboard").keyboardLayout["code"] === "cs")
+wait 200
+tap 20 840
+tap 700 840
+expect MInputMethodQuick.surroundingText.endsWith("qp")
+waitfor (__steps.item("keyboard").lastKeyboardLayout = "de", __steps.item("keyboard").keyboardLayout["code"] === "de")
+wait 200
+tap 20 840
+tap 700 840
+expect MInputMethodQuick.surroundingText.endsWith("qü")
+waitfor (__steps.item("keyboard").lastKeyboardLayout = "es", __steps.item("keyboard").keyboardLayout["code"] === "es")
+wait 200
+tap 20 840
+tap 700 840
+expect MInputMethodQuick.surroundingText.endsWith("qp")
 waitfor (__steps.item("keyboard").lastKeyboardLayout = "fi", __steps.item("keyboard").keyboardLayout["code"] === "fi")
 wait 200
 tap 20 840
 tap 700 840
 expect MInputMethodQuick.surroundingText.endsWith("qå")
+waitfor (__steps.item("keyboard").lastKeyboardLayout = "fr", __steps.item("keyboard").keyboardLayout["code"] === "fr")
+wait 200
+tap 20 840
+tap 700 840
+expect MInputMethodQuick.surroundingText.endsWith("ap")
+waitfor (__steps.item("keyboard").lastKeyboardLayout = "hi", __steps.item("keyboard").keyboardLayout["code"] === "hi")
+wait 200
+tap 20 840
+tap 700 840
+expect MInputMethodQuick.surroundingText.endsWith("ौड")
+waitfor (__steps.item("keyboard").lastKeyboardLayout = "id", __steps.item("keyboard").keyboardLayout["code"] === "id")
+wait 200
+tap 20 840
+tap 700 840
+expect MInputMethodQuick.surroundingText.endsWith("qp")
+waitfor (__steps.item("keyboard").lastKeyboardLayout = "it", __steps.item("keyboard").keyboardLayout["code"] === "it")
+wait 200
+tap 20 840
+tap 700 840
+expect MInputMethodQuick.surroundingText.endsWith("qp")
+waitfor (__steps.item("keyboard").lastKeyboardLayout = "mr", __steps.item("keyboard").keyboardLayout["code"] === "mr")
+wait 200
+tap 20 840
+tap 700 840
+expect MInputMethodQuick.surroundingText.endsWith("ौड")
+waitfor (__steps.item("keyboard").lastKeyboardLayout = "nl", __steps.item("keyboard").keyboardLayout["code"] === "nl")
+wait 200
+tap 20 840
+tap 700 840
+expect MInputMethodQuick.surroundingText.endsWith("qp")
+waitfor (__steps.item("keyboard").lastKeyboardLayout = "pa", __steps.item("keyboard").keyboardLayout["code"] === "pa")
+wait 200
+tap 20 840
+tap 700 840
+expect MInputMethodQuick.surroundingText.endsWith("ੌਡ")
+waitfor (__steps.item("keyboard").lastKeyboardLayout = "pl", __steps.item("keyboard").keyboardLayout["code"] === "pl")
+wait 200
+tap 20 840
+tap 700 840
+expect MInputMethodQuick.surroundingText.endsWith("qp")
+waitfor (__steps.item("keyboard").lastKeyboardLayout = "pt", __steps.item("keyboard").keyboardLayout["code"] === "pt")
+wait 200
+tap 20 840
+tap 700 840
+expect MInputMethodQuick.surroundingText.endsWith("qp")
 waitfor (__steps.item("keyboard").lastKeyboardLayout = "ru", __steps.item("keyboard").keyboardLayout["code"] === "ru")
 wait 200
 tap 20 840
 tap 700 840
 expect MInputMethodQuick.surroundingText.endsWith("йх")
+waitfor (__steps.item("keyboard").lastKeyboardLayout = "sk", __steps.item("keyboard").keyboardLayout["code"] === "sk")
+wait 200
+tap 20 840
+tap 700 840
+expect MInputMethodQuick.surroundingText.endsWith("qp")
+waitfor (__steps.item("keyboard").lastKeyboardLayout = "sv", __steps.item("keyboard").keyboardLayout["code"] === "sv")
+wait 200
+tap 20 840
+tap 700 840
+expect MInputMethodQuick.surroundingText.endsWith("qå")
+waitfor (__steps.item("keyboard").lastKeyboardLayout = "ta", __steps.item("keyboard").keyboardLayout["code"] === "ta")
+wait 200
+tap 20 840
+tap 700 840
+expect MInputMethodQuick.surroundingText.endsWith("ௌட")
+waitfor (__steps.item("keyboard").lastKeyboardLayout = "te", __steps.item("keyboard").keyboardLayout["code"] === "te")
+wait 200
+tap 20 840
+tap 700 840
+expect MInputMethodQuick.surroundingText.endsWith("ౌడ")
+waitfor (__steps.item("keyboard").lastKeyboardLayout = "th", __steps.item("keyboard").keyboardLayout["code"] === "th")
+wait 200
+tap 20 840
+tap 700 840
+expect MInputMethodQuick.surroundingText.endsWith("ๆบ")
+waitfor (__steps.item("keyboard").lastKeyboardLayout = "tr", __steps.item("keyboard").keyboardLayout["code"] === "tr")
+wait 200
+tap 20 840
+tap 700 840
+expect MInputMethodQuick.surroundingText.endsWith("qğ")
+waitfor (__steps.item("keyboard").lastKeyboardLayout = "uk", __steps.item("keyboard").keyboardLayout["code"] === "uk")
+wait 200
+tap 20 840
+tap 700 840
+expect MInputMethodQuick.surroundingText.endsWith("йх")
+waitfor (__steps.item("keyboard").lastKeyboardLayout = "ur", __steps.item("keyboard").keyboardLayout["code"] === "ur")
+wait 200
+tap 20 840
+tap 700 840
+expect MInputMethodQuick.surroundingText.endsWith("ضج")
+waitfor (__steps.item("keyboard").lastKeyboardLayout = "vi", __steps.item("keyboard").keyboardLayout["code"] === "vi")
+wait 200
+tap 20 840
+tap 700 840
+expect MInputMethodQuick.surroundingText.endsWith("qp")
 waitfor (__steps.item("keyboard").lastKeyboardLayout = "en", __steps.item("keyboard").keyboardLayout["code"] === "en")
 wait 200
 tap 20 840

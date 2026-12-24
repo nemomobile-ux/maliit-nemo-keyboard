@@ -42,6 +42,8 @@ KeyboardsLayoutModel::KeyboardsLayoutModel(QObject* parent)
     while (it.hasNext()) {
         m_layoutsFiles << it.next();
     }
+    // The directory lists the files in no fixed order; the settings list the layouts by code
+    m_layoutsFiles.sort();
 
     m_hash.insert(Qt::UserRole, QByteArray("code"));
     m_hash.insert(Qt::UserRole + 1, QByteArray("name"));

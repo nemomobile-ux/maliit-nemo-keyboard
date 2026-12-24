@@ -19,6 +19,9 @@
 
 #include "ut_layoutsModel.h"
 #include <MDConfItem>
+#include <QDir>
+#include <QJsonArray>
+#include <QJsonObject>
 #include <QtTest/QtTest>
 #include <src/keyboardslayoutmodel.h>
 
@@ -67,6 +70,156 @@ void ut_layoutsModel::lastLeyboardLayout()
     keyboardModel->setKeyboardLayoutEnabled("FF", false);
     QTRY_COMPARE(keyboardModel->lastKeyboardLayout(), QString("en"));
     delete keyboardModel;
+}
+
+// The model reads the layouts of the source tree: KEYBOARD_PREFIX_PATH is set in CMakeLists.txt
+static QStringList sourceLayoutCodes()
+{
+    QStringList codes;
+    const QStringList files = QDir(SOURCE_DIR "/layouts").entryList(QStringList() << "*.json", QDir::Files, QDir::Name);
+    for (const QString& file : files) {
+        codes << file.chopped(5);
+    }
+    return codes;
+}
+
+// Every layout file is in the list, by its code, which is its file name, sorted as on the settings page
+void ut_layoutsModel::installedLayouts()
+{
+    KeyboardsLayoutModel* keyboardModel = new KeyboardsLayoutModel(this);
+    QStringList codes;
+    for (int row = 0; row < keyboardModel->rowCount(QModelIndex()); row++) {
+        codes << keyboardModel->data(keyboardModel->index(row), Qt::UserRole).toString();
+    }
+    QVERIFY(codes.contains("sk"));
+    QCOMPARE(codes, sourceLayoutCodes());
+    delete keyboardModel;
+}
+
+void ut_layoutsModel::layout_data()
+{
+    QTest::addColumn<QString>("code");
+    for (const QString& code : sourceLayoutCodes()) {
+        QTest::newRow(qPrintable(code)) << code;
+    }
+}
+
+void ut_layoutsModel::layout()
+{
+    QFETCH(QString, code);
+
+    KeyboardsLayoutModel* keyboardModel = new KeyboardsLayoutModel(this);
+    QJsonObject keyboard = keyboardModel->getKeyboardByCode(code);
+    delete keyboardModel;
+
+    QCOMPARE(keyboard.value("code").toString(), code);
+    QVERIFY(!keyboard.value("name").toString().isEmpty());
+    QVERIFY(!keyboard.value("local_name").toString().isEmpty());
+
+    // Each letter has one key; as in InScript, these Bengali and Tamil letters have two
+    QString lettersTwice;
+    if (code == "bn") {
+        lettersTwice = "ব";
+    } else if (code == "ta") {
+        lettersTwice = "பகதட";
+    }
+    QStringList letters;
+    // Each symbol has one key in its symbol view
+    QString symbols[2];
+    for (int row = 1; row <= 3; row++) {
+        const QString rowName = "row" + QString::number(row);
+        const QJsonArray keys = keyboard.value(rowName).toArray();
+        const QJsonArray accents = keyboard.value("accents_" + rowName).toArray();
+        QVERIFY2(!keys.isEmpty(), qPrintable(rowName));
+        // The QML takes the accents of a key by its index
+        QCOMPARE(accents.size(), keys.size());
+        for (int i = 0; i < accents.size(); i++) {
+            const QString letter = keys.at(i).toString().chopped(2);
+            const QString keyAccents = accents.at(i).toString();
+            // The popup starts with the letter itself, then at least one other letter
+            if (!keyAccents.isEmpty()) {
+                QVERIFY2(keyAccents.startsWith(letter) && keyAccents.size() > letter.size(),
+                    qPrintable(rowName + " key " + letter + ": " + keyAccents));
+            }
+        }
+        for (const QJsonValue& key : keys) {
+            // The letter (لا in ar has two characters), then one symbol per symbol view
+            QVERIFY2(key.toString().size() >= 3, qPrintable(rowName + " key " + key.toString()));
+            const QString letter = key.toString().chopped(2);
+            for (const QChar character : letter) {
+                QVERIFY2(letter.size() == 1 || character.isLetter() || character.isMark(),
+                    qPrintable(rowName + " key " + key.toString() + ": the letter is " + letter));
+            }
+            QVERIFY2(!letters.contains(letter) || lettersTwice.contains(letter),
+                qPrintable(rowName + " key " + key.toString() + ": " + letter + " is on two keys"));
+            letters << letter;
+            for (int view = 0; view < 2; view++) {
+                const QChar symbol = key.toString().at(key.toString().size() - 2 + view);
+                QVERIFY2(!symbols[view].contains(symbol),
+                    qPrintable(rowName + " key " + key.toString() + ": " + symbol + " is twice in symbol view "
+                        + QString::number(view + 1)));
+                symbols[view] += symbol;
+            }
+        }
+    }
+}
+
+void ut_layoutsModel::longPressLetters_data()
+{
+    QTest::addColumn<QString>("code");
+    QTest::addColumn<QString>("letters");
+
+    // The letters a long press adds, sorted: only those of the language
+    QTest::newRow("cs") << QString("cs") << QString("àáâãäèéêëìíîïòóôöùúûüýčďěňřšťůž");
+    QTest::newRow("de") << QString("de") << QString("ßàáâãèéêëìíîïòóôùúû");
+    QTest::newRow("en") << QString("en") << QString("àáâãäåçèéêëìíîïðñòóôöùúûüýþ");
+    QTest::newRow("es") << QString("es") << QString("àáâãäåèéêëìíîïòóôöùúûü");
+    QTest::newRow("fi") << QString("fi") << QString("àáâãèéêëìíîïòóôùúûü");
+    QTest::newRow("fr") << QString("fr") << QString("àâæçèéêëîïôùûüÿœ");
+    QTest::newRow("id") << QString("id") << QString("àáâãäèéêëìíîïòóôöùúûü");
+    QTest::newRow("it") << QString("it") << QString("àáâäèéêëìíîïóôöùúûü");
+    QTest::newRow("nl") << QString("nl") << QString("àáâãäèéêëìíîïòóôöùúûü");
+    QTest::newRow("pl") << QString("pl") << QString("àáâãèéêëìíîïòóôöùúûüąćęńśźż");
+    QTest::newRow("pt") << QString("pt") << QString("àáâãäèéêëìíîïòóôõöùúûü");
+    QTest::newRow("ru") << QString("ru") << QString("ъё");
+    QTest::newRow("sk") << QString("sk") << QString("áäéíóôúýčďĺľňŕšťž");
+    QTest::newRow("sv") << QString("sv") << QString("àáâãèéêëìíîïòóôùúûü");
+    QTest::newRow("tr") << QString("tr") << QString("iàáâãäçèéêëòóôöùúûü");
+    QTest::newRow("uk") << QString("uk") << QString("їґ");
+    QTest::newRow("vi") << QString("vi") << QString("àáâãèéêìíòóôõùúýăđĩũơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ");
+}
+
+void ut_layoutsModel::longPressLetters()
+{
+    QFETCH(QString, code);
+    QFETCH(QString, letters);
+
+    KeyboardsLayoutModel* keyboardModel = new KeyboardsLayoutModel(this);
+    QJsonObject keyboard = keyboardModel->getKeyboardByCode(code);
+    delete keyboardModel;
+
+    QStringList keyLetters;
+    QStringList accentLetters;
+    for (int row = 1; row <= 3; row++) {
+        const QString rowName = "row" + QString::number(row);
+        for (const QJsonValue& key : keyboard.value(rowName).toArray()) {
+            keyLetters << key.toString().chopped(2);
+        }
+        for (const QJsonValue& accents : keyboard.value("accents_" + rowName).toArray()) {
+            // The first letter is the one of the key
+            for (const QChar letter : accents.toString().mid(1)) {
+                accentLetters << letter;
+            }
+        }
+    }
+    QStringList added;
+    for (const QString& letter : accentLetters) {
+        if (!keyLetters.contains(letter) && !added.contains(letter)) {
+            added << letter;
+        }
+    }
+    added.sort();
+    QCOMPARE(added.join(""), letters);
 }
 
 void ut_layoutsModel::cleanup()

@@ -29,6 +29,11 @@ private slots:
     void enableKeyboardLayout();
     void enabledKeyboards();
     void lastLeyboardLayout();
+    void installedLayouts();
+    void layout_data();
+    void layout();
+    void longPressLetters_data();
+    void longPressLetters();
     void cleanup();
 };
 

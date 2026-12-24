@@ -70,10 +70,11 @@ Column {
             model: keyboardLayout["row1"]
             PortraitCharacterKey {
                 width: keyArea.width / totalCharButtons
-                caption: keyboardLayout["row1"][index][0]
-                captionShifted: keyboardLayout["row1"][index][0].toUpperCase()
-                symView: keyboardLayout["row1"][index][1]
-                symView2: keyboardLayout["row1"][index][2]
+                // A key: its letter (لا in ar has two characters), then one symbol per symbol view
+                caption: keyboardLayout["row1"][index].slice(0, -2)
+                captionShifted: keyboardLayout["row1"][index].slice(0, -2).toUpperCase()
+                symView: keyboardLayout["row1"][index].slice(-2, -1)
+                symView2: keyboardLayout["row1"][index].slice(-1)
                 accents: keyboardLayout["accents_row1"][index]
             }
         }
@@ -85,10 +86,10 @@ Column {
             model: keyboardLayout["row2"]
             PortraitCharacterKey {
                 width: keyArea.width / totalCharButtons
-                caption: keyboardLayout["row2"][index][0]
-                captionShifted: keyboardLayout["row2"][index][0].toUpperCase()
-                symView: keyboardLayout["row2"][index][1]
-                symView2: keyboardLayout["row2"][index][2]
+                caption: keyboardLayout["row2"][index].slice(0, -2)
+                captionShifted: keyboardLayout["row2"][index].slice(0, -2).toUpperCase()
+                symView: keyboardLayout["row2"][index].slice(-2, -1)
+                symView2: keyboardLayout["row2"][index].slice(-1)
                 accents: keyboardLayout["accents_row2"][index]
             }
         }
@@ -107,10 +108,10 @@ Column {
                 model: keyboardLayout["row3"]
                 PortraitCharacterKey {
                     width: keyArea.width / totalCharButtons
-                    caption: keyboardLayout["row3"][index][0]
-                    captionShifted: keyboardLayout["row3"][index][0].toUpperCase()
-                    symView: keyboardLayout["row3"][index][1]
-                    symView2: keyboardLayout["row3"][index][2]
+                    caption: keyboardLayout["row3"][index].slice(0, -2)
+                    captionShifted: keyboardLayout["row3"][index].slice(0, -2).toUpperCase()
+                    symView: keyboardLayout["row3"][index].slice(-2, -1)
+                    symView2: keyboardLayout["row3"][index].slice(-1)
                     accents: keyboardLayout["accents_row3"][index]
                 }
             }
