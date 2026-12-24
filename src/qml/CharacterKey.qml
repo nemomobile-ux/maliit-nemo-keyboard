@@ -124,16 +124,17 @@ KeyBase  {
         width: aCharKey.width * aCharKey.accents.length
         x: aCharKey.accentsRightToLeft ? aCharKey.width - width : 0
         y: -height
-        color: Theme.accentColor
+        color: Theme.fillDarkColor
         visible: false
 
         Rectangle {
+            objectName: "accentHighlight"
             visible: aCharKey.accentIndex >= 0
             width: aCharKey.width
             height: parent.height
             x: aCharKey.accentsRightToLeft ? parent.width - (aCharKey.accentIndex + 1) * width
                                            : aCharKey.accentIndex * width
-            color: Theme.fillDarkColor
+            color: Theme.accentColor
         }
 
         Row {

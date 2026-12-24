@@ -1,4 +1,5 @@
 import QtQuick
+import Nemo
 
 // Press and hold on a letter shows its accents above it
 KeyboardTestCase {
@@ -109,6 +110,19 @@ KeyboardTestCase {
         release(0, e)
         compare(typedText(), "e")
         compare(accentPopup(e).visible, false)
+    }
+
+    // The accent under the finger has the accent colour, the others the colour of a pressed key
+    function test_highlightUnderFinger() {
+        var e = characterKey("e")
+        holdUntilPopup(e)
+        var highlight = findChild(e, "accentHighlight")
+        verify(Qt.colorEqual(highlight.color, Theme.accentColor), "highlight " + highlight.color)
+        verify(Qt.colorEqual(accentPopup(e).color, Theme.fillDarkColor), "popup " + accentPopup(e).color)
+        compare(highlight.x, 0)
+        move(0, e, 2 * e.width, -e.height)
+        compare(highlight.x, 2 * e.width)
+        release(0, e, 2 * e.width, -e.height)
     }
 
     // The finger slides into the popup and chooses an accent: only the accent is typed
