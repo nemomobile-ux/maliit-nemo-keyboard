@@ -30,6 +30,7 @@ private slots:
     void enabledKeyboards();
     void lastLeyboardLayout();
     void installedLayouts();
+    void keyboardFollowsSettings();
     void layout_data();
     void layout();
     void longPressLetters_data();

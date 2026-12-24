@@ -60,6 +60,9 @@ KeyboardsLayoutModel::KeyboardsLayoutModel(QObject* parent)
         m_enabledLayoutConfigItem.set("en");
         m_enabledLayoutConfigItem.sync();
     }
+    // The keyboard runs in maliit-server: it learns the choice of the settings from dconf
+    connect(&m_enabledLayoutConfigItem, &MDConfItem::valueChanged, this, &KeyboardsLayoutModel::enabledKeyboardsChanged);
+    connect(&m_lastKeyboardLayout, &MDConfItem::valueChanged, this, &KeyboardsLayoutModel::lastKeyboardLayoutChanged);
 
     if (!m_lastKeyboardLayout.value().isValid() || m_lastKeyboardLayout.value().toString().isEmpty()) {
         m_lastKeyboardLayout.set("en");
