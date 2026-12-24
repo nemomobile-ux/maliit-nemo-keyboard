@@ -39,8 +39,12 @@ SpellPredictWorker::SpellPredictWorker(QObject* parent)
     , m_spellChecker()
     , m_limit(5)
 {
-    m_presage.config("Presage.Selector.SUGGESTIONS", "6");
-    m_presage.config("Presage.Selector.REPEAT_SUGGESTIONS", "yes");
+    try {
+        m_presage.config("Presage.Selector.SUGGESTIONS", "6");
+        m_presage.config("Presage.Selector.REPEAT_SUGGESTIONS", "yes");
+    } catch (const PresageException& error) {
+        qWarning() << "presage could not be set up:" << error.what();
+    }
 }
 
 void SpellPredictWorker::parsePredictionText(const QString& surroundingLeft, const QString& origPreedit)
@@ -84,8 +88,10 @@ void SpellPredictWorker::parsePredictionText(const QString& surroundingLeft, con
             }
         }
 
-    } catch (int error) {
-        qWarning() << "An exception was thrown in libpresage when calling predict(), exception nr: " << error;
+    } catch (const PresageException& error) {
+        // A broken or locked database: the spell checker goes on alone
+        qWarning() << "presage failed, word prediction is off for this language:" << error.what();
+        m_presageDatabase = false;
     }
 
     Q_EMIT newPredictionSuggestions(origPreedit, list);
@@ -94,7 +100,7 @@ void SpellPredictWorker::parsePredictionText(const QString& surroundingLeft, con
 void SpellPredictWorker::setLanguage(QString locale)
 {
     QString dbFileName = "database_" + locale + ".db";
-    QString fullPath("/usr/share/presage/" + dbFileName);
+    QString fullPath(qEnvironmentVariable("KEYBOARD_PREFIX_PATH") + "/usr/share/presage/" + dbFileName);
     m_spellChecker.setLanguage(locale);
     m_spellChecker.setEnabled(true);
 
@@ -106,16 +112,49 @@ void SpellPredictWorker::setLanguage(QString locale)
 
     try {
         m_presage.config("Presage.Predictors.DefaultSmoothedNgramPredictor.DBFILENAME", fullPath.toLatin1().data());
-    } catch (int error) {
-        qWarning() << "An exception was thrown in libpresage when changing language database, exception nr: " << error;
+    } catch (const PresageException& error) {
+        qWarning() << "presage cannot use" << fullPath << "- only the spell checker suggests words:" << error.what();
+        m_presageDatabase = false;
     }
 }
 
 void SpellPredictWorker::suggest(const QString& word, int limit)
 {
     QStringList suggestions;
+    // The words that start with the typed part, from presage: "wor" gives "world", "work"
+    if (m_presageDatabase && !word.isEmpty()) {
+        m_candidatesContext = word.toStdString();
+        try {
+            const std::vector<std::string> predictions = m_presage.predict();
+            for (const std::string& prediction : predictions) {
+                QString completion = QString::fromStdString(prediction);
+                if (suggestions.size() >= limit || completion.length() <= word.length()
+                    || !completion.startsWith(word, Qt::CaseInsensitive)) {
+                    continue;
+                }
+                // A capital at the start stays: "Wor" gives "World"
+                if (word.at(0).isUpper()) {
+                    completion[0] = completion.at(0).toUpper();
+                }
+                // Presage learns every typed word; suggest only the words of the dictionary
+                if (m_spellChecker.spell(completion)) {
+                    suggestions << completion;
+                }
+            }
+        } catch (const PresageException& error) {
+            // A broken or locked database: the spell checker goes on alone
+            qWarning() << "presage failed, word completion is off for this language:" << error.what();
+            m_presageDatabase = false;
+        }
+    }
+    // Then the corrections of a misspelled word
     if (!m_spellChecker.spell(word)) {
-        suggestions = m_spellChecker.suggest(word, limit);
+        const QStringList corrections = m_spellChecker.suggest(word, limit);
+        for (const QString& correction : corrections) {
+            if (suggestions.size() < limit && !suggestions.contains(correction)) {
+                suggestions << correction;
+            }
+        }
     }
     // If spelt correctly still send empty suggestions so the plugin knows we
     // have finished processing.

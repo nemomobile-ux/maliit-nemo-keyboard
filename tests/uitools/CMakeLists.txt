@@ -16,12 +16,13 @@ target_link_libraries(glacier-keyboardtest
         PkgConfig::MALLIT-FRAMEWORK
 )
 
-# The layouts and the hunspell dictionaries under KEYBOARD_PREFIX_PATH: the layouts of the source tree, the system
-# dictionaries
+# The layouts, the hunspell dictionaries and the presage databases under KEYBOARD_PREFIX_PATH: the layouts of the source
+# tree, the system dictionaries and databases
 set(UI_STEPS_PREFIX ${CMAKE_CURRENT_BINARY_DIR}/prefix)
 file(MAKE_DIRECTORY ${UI_STEPS_PREFIX}/usr/share/glacier-keyboard)
 file(CREATE_LINK ${CMAKE_SOURCE_DIR}/layouts ${UI_STEPS_PREFIX}/usr/share/glacier-keyboard/layouts SYMBOLIC)
 file(CREATE_LINK /usr/share/hunspell ${UI_STEPS_PREFIX}/usr/share/hunspell SYMBOLIC)
+file(CREATE_LINK /usr/share/presage ${UI_STEPS_PREFIX}/usr/share/presage SYMBOLIC)
 
 set(UI_STEPS_HOME ${CMAKE_CURRENT_BINARY_DIR}/ui-steps-home)
 # presage keeps its user database in HOME/.presage and aborts when it cannot create it
