@@ -52,7 +52,9 @@ Column {
     property variant keyboardLayout: keyboard.keyboardLayout
     property var enabledKeyboards: keyboard.enabledKeyboards
 
-    property int totalCharButtons: Math.max(keyboardLayout["row1"].length, keyboardLayout["row2"].length, keyboardLayout["row3"].length)
+    // Row 3 has Shift and Backspace too
+    property int totalCharButtons: Math.max(keyboardLayout["row1"].length, keyboardLayout["row2"].length,
+                                            keyboardLayout["row3"].length + 2)
 
     // Four rows between the top and the bottom padding
     property int keyHeight: (keyArea.height - topPadding - bottomPadding) / 4

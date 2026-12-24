@@ -64,6 +64,7 @@ KeyBase  {
     }
 
     Rectangle {
+        id: background
         color: parent.pressed ? Theme.fillDarkColor : Theme.fillColor
         anchors.fill: parent
         anchors.leftMargin: leftPadding
@@ -74,7 +75,9 @@ KeyBase  {
 
     Text {
         id: key_label
-        anchors.centerIn: parent
+        // A letter with marks, such as the Tamil ௌ, gets smaller to fit the key
+        anchors.fill: background
+        fontSizeMode: Text.HorizontalFit
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
         font.family: Theme.fontFamily

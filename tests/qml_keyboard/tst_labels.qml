@@ -67,8 +67,8 @@ KeyboardTestCase {
             let height = 0
             if (child instanceof Text && child.text !== "") {
                 width = child.paintedWidth
-                // The line is higher than the letters; a text that does not shrink must keep its letters inside
-                if (child.fontSizeMode === Text.FixedSize) {
+                // The line is higher than the letters; a text that keeps its height must keep its letters inside
+                if (child.fontSizeMode !== Text.Fit) {
                     metrics.font = child.font
                     metrics.text = child.text
                     height = metrics.tightBoundingRect.height
