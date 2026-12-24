@@ -14,8 +14,31 @@ jobs:
       # the touch tests need Qt Quick Test
       extra-packages: >-
         qt6-declarative-imports qtquickcontrols-nemo nemo-qml-plugin-configuration-qt6 google-opensans-fonts
-        nemo-theme-glacier myspell-en_US qt6-quicktest-devel
+        nemo-theme-glacier myspell-en_US qt6-quicktest-devel libubsan1
       plain: |
         cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
         cmake --build build
         ctest --test-dir build --output-on-failure
+      asan: |
+        cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_CXX_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=undefined"
+        cmake --build build
+        export UBSAN_OPTIONS=print_stacktrace=1 QT_QPA_PLATFORM=offscreen
+        # The QML engine and fontconfig leave memory at exit: leaks only in the unit tests
+        ASAN_OPTIONS=detect_leaks=0 ctest --test-dir build --output-on-failure -E '^ut_'
+        ASAN_OPTIONS=detect_leaks=1 LSAN_OPTIONS=suppressions=$PWD/tests/lsan.supp \
+            ctest --test-dir build --output-on-failure -R '^ut_'
+      valgrind: |
+        cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+        cmake --build build
+        # valgrind cannot check code generated at run time: use the interpreters of QML and QRegularExpression.
+        export QV4_FORCE_INTERPRETER=1 QT_ENABLE_REGEXP_JIT=0
+        # Most tests start in dbus-run-session: follow it into the test, not into the bus.
+        options="--error-exitcode=99 --leak-check=no --trace-children=yes --trace-children-skip=*dbus-daemon*"
+        # qml_keyboard and ui_steps_layouts check every layout and take too long under valgrind
+        QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure -T memcheck \
+            -E '^(qml_keyboard|ui_steps_layouts)$' \
+            --overwrite MemoryCheckCommand=/usr/bin/valgrind \
+            --overwrite "MemoryCheckCommandOptions=$options" \
+            --overwrite MemoryCheckSuppressionFile="$PWD/tests/valgrind.supp" \
+            || { cat build/Testing/Temporary/MemoryChecker.*.log; exit 1; }

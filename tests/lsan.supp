@@ -1,0 +1,2 @@
+# presage 0.9.1 leaks the SQLite handle of a failed open when it creates HOME/.presage/lm.db (each new HOME)
+leak:libsqlite3.so
