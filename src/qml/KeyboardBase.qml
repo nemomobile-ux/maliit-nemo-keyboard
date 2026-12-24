@@ -455,7 +455,7 @@ Item {
 
         while ((item = item.childAt(itemX, itemY)) != null) {
             if (typeof item.text !== 'undefined' && typeof item.pressed !== 'undefined') {
-                return item
+                return item.enabled ? item : null
             }
 
             // Cheaper mapToItem, assuming we're not using anything fancy.
@@ -484,7 +484,8 @@ Item {
                 nearestDy = dy
             }
         }
-        return nearestKey
+        // The edge next to a disabled key does nothing, as the key itself
+        return nearestKey !== null && nearestKey.enabled ? nearestKey : null
     }
 
     // Adds the visible keys under item to keys, with their position in keysArea; item is at x, y

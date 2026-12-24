@@ -18,6 +18,19 @@ void FakeKeyOverrideQuick::setLabel(const QString& newLabel)
     emit labelChanged();
 }
 
+bool FakeKeyOverrideQuick::enabled() const
+{
+    return m_enabled;
+}
+
+void FakeKeyOverrideQuick::setEnabled(bool newEnabled)
+{
+    if (m_enabled == newEnabled)
+        return;
+    m_enabled = newEnabled;
+    emit enabledChanged();
+}
+
 QString FakeKeyOverrideQuick::defaultLabel() const
 {
     return m_defaultLabel;
