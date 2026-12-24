@@ -32,6 +32,8 @@ private slots:
     void installedLayouts();
     void layout_data();
     void layout();
+    void longPressLetters_data();
+    void longPressLetters();
     void cleanup();
 };
 

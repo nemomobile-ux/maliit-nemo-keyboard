@@ -133,6 +133,15 @@ void ut_layoutsModel::layout()
         QVERIFY2(!keys.isEmpty(), qPrintable(rowName));
         // The QML takes the accents of a key by its index
         QCOMPARE(accents.size(), keys.size());
+        for (int i = 0; i < accents.size(); i++) {
+            const QString letter = keys.at(i).toString().chopped(2);
+            const QString keyAccents = accents.at(i).toString();
+            // The popup starts with the letter itself, then at least one other letter
+            if (!keyAccents.isEmpty()) {
+                QVERIFY2(keyAccents.startsWith(letter) && keyAccents.size() > letter.size(),
+                    qPrintable(rowName + " key " + letter + ": " + keyAccents));
+            }
+        }
         for (const QJsonValue& key : keys) {
             // The letter (لا in ar has two characters), then one symbol per symbol view
             QVERIFY2(key.toString().size() >= 3, qPrintable(rowName + " key " + key.toString()));
@@ -153,6 +162,64 @@ void ut_layoutsModel::layout()
             }
         }
     }
+}
+
+void ut_layoutsModel::longPressLetters_data()
+{
+    QTest::addColumn<QString>("code");
+    QTest::addColumn<QString>("letters");
+
+    // The letters a long press adds, sorted: only those of the language
+    QTest::newRow("cs") << QString("cs") << QString("àáâãäèéêëìíîïòóôöùúûüýčďěňřšťůž");
+    QTest::newRow("de") << QString("de") << QString("ßàáâãèéêëìíîïòóôùúû");
+    QTest::newRow("en") << QString("en") << QString("àáâãäåçèéêëìíîïðñòóôöùúûüýþ");
+    QTest::newRow("es") << QString("es") << QString("àáâãäåèéêëìíîïòóôöùúûü");
+    QTest::newRow("fi") << QString("fi") << QString("àáâãèéêëìíîïòóôùúûü");
+    QTest::newRow("fr") << QString("fr") << QString("àâæçèéêëîïôùûüÿœ");
+    QTest::newRow("id") << QString("id") << QString("àáâãäèéêëìíîïòóôöùúûü");
+    QTest::newRow("it") << QString("it") << QString("àáâäèéêëìíîïóôöùúûü");
+    QTest::newRow("nl") << QString("nl") << QString("àáâãäèéêëìíîïòóôöùúûü");
+    QTest::newRow("pl") << QString("pl") << QString("àáâãèéêëìíîïòóôöùúûüąćęńśźż");
+    QTest::newRow("pt") << QString("pt") << QString("àáâãäèéêëìíîïòóôõöùúûü");
+    QTest::newRow("ru") << QString("ru") << QString("ъё");
+    QTest::newRow("sk") << QString("sk") << QString("áäéíóôúýčďĺľňŕšťž");
+    QTest::newRow("sv") << QString("sv") << QString("àáâãèéêëìíîïòóôùúûü");
+    QTest::newRow("tr") << QString("tr") << QString("iàáâãäçèéêëòóôöùúûü");
+    QTest::newRow("uk") << QString("uk") << QString("їґ");
+    QTest::newRow("vi") << QString("vi") << QString("àáâãèéêìíòóôõùúýăđĩũơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ");
+}
+
+void ut_layoutsModel::longPressLetters()
+{
+    QFETCH(QString, code);
+    QFETCH(QString, letters);
+
+    KeyboardsLayoutModel* keyboardModel = new KeyboardsLayoutModel(this);
+    QJsonObject keyboard = keyboardModel->getKeyboardByCode(code);
+    delete keyboardModel;
+
+    QStringList keyLetters;
+    QStringList accentLetters;
+    for (int row = 1; row <= 3; row++) {
+        const QString rowName = "row" + QString::number(row);
+        for (const QJsonValue& key : keyboard.value(rowName).toArray()) {
+            keyLetters << key.toString().chopped(2);
+        }
+        for (const QJsonValue& accents : keyboard.value("accents_" + rowName).toArray()) {
+            // The first letter is the one of the key
+            for (const QChar letter : accents.toString().mid(1)) {
+                accentLetters << letter;
+            }
+        }
+    }
+    QStringList added;
+    for (const QString& letter : accentLetters) {
+        if (!keyLetters.contains(letter) && !added.contains(letter)) {
+            added << letter;
+        }
+    }
+    added.sort();
+    QCOMPARE(added.join(""), letters);
 }
 
 void ut_layoutsModel::cleanup()
