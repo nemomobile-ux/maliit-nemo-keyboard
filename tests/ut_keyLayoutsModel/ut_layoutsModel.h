@@ -27,6 +27,7 @@ class ut_layoutsModel : public QObject {
 private slots:
     void init();
     void enableKeyboardLayout();
+    void enableKeepsRows();
     void enabledKeyboards();
     void lastLeyboardLayout();
     void installedLayouts();
