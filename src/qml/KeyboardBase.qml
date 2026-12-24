@@ -49,6 +49,8 @@ Item {
     KeyboardsLayoutModel{
         id: keyboardModel
     }
+    // The keys take their labels from it
+    readonly property alias layoutModel: keyboardModel
 
     Connections{
         target: MInputMethodQuick
