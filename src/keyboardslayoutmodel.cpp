@@ -56,6 +56,13 @@ KeyboardsLayoutModel::KeyboardsLayoutModel(QObject* parent)
     m_hash.insert(Qt::UserRole + 8, QByteArray("accents_row3"));
     m_hash.insert(Qt::UserRole + 9, QByteArray("is_enabled"));
 
+    // A changed list must not reset the model: the settings list would jump to the top
+    connect(&m_enabledLayoutConfigItem, &MDConfItem::valueChanged, this, [this]() {
+        if (rowCount() > 0) {
+            emit dataChanged(index(0), index(rowCount() - 1), { Qt::UserRole + 9 });
+        }
+    });
+
     if (!m_enabledLayoutConfigItem.value().isValid()) {
         m_enabledLayoutConfigItem.set("en");
         m_enabledLayoutConfigItem.sync();
@@ -124,7 +131,6 @@ bool KeyboardsLayoutModel::isKeyboardLayoutEnabled(QString code) const
 void KeyboardsLayoutModel::setKeyboardLayoutEnabled(QString code, bool enabled)
 {
     if (isKeyboardLayoutEnabled(code) != enabled) {
-        beginResetModel();
         QStringList enabledLayouts = m_enabledLayoutConfigItem.value().toString().split(";", Qt::SkipEmptyParts);
         if (enabled) {
             enabledLayouts.push_back(code);
@@ -135,7 +141,6 @@ void KeyboardsLayoutModel::setKeyboardLayoutEnabled(QString code, bool enabled)
         if (lastKeyboardLayout() == code) {
             setLastKeyboardLayout(enabledLayouts.last());
         }
-        endResetModel();
         emit enabledKeyboardsChanged();
     }
 }

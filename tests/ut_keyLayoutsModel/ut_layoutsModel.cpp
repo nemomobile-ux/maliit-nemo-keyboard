@@ -50,6 +50,24 @@ void ut_layoutsModel::enableKeyboardLayout()
     delete keyboardModel;
 }
 
+// Turning a layout on or off changes its row only: a reset would scroll the settings list to the top
+void ut_layoutsModel::enableKeepsRows()
+{
+    KeyboardsLayoutModel keyboardModel;
+    const QModelIndexList found = keyboardModel.match(keyboardModel.index(0), Qt::UserRole, "de");
+    QCOMPARE(found.size(), 1);
+    const int row = found.first().row();
+    QSignalSpy reset(&keyboardModel, &QAbstractItemModel::modelReset);
+    QSignalSpy changed(&keyboardModel, &QAbstractItemModel::dataChanged);
+
+    keyboardModel.setKeyboardLayoutEnabled("de", true);
+    QTRY_VERIFY(changed.count() > 0);
+    QCOMPARE(keyboardModel.data(keyboardModel.index(row), Qt::UserRole + 9).toBool(), true);
+    keyboardModel.setKeyboardLayoutEnabled("de", false);
+    QTRY_COMPARE(keyboardModel.data(keyboardModel.index(row), Qt::UserRole + 9).toBool(), false);
+    QCOMPARE(reset.count(), 0);
+}
+
 void ut_layoutsModel::enabledKeyboards()
 {
     KeyboardsLayoutModel* keyboardModel = new KeyboardsLayoutModel(this);
