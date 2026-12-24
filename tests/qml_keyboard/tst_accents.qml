@@ -26,15 +26,6 @@ KeyboardTestCase {
         tryVerify(function() { return accentPopup(key).visible }, 2000, "the accents show")
     }
 
-    function cleanup() {
-        releaseAll()
-        // The popup stays open after the release: close it for the next case
-        findItem(keyboard.layout, function(item) {
-            if (item.accents)
-                accentPopup(item).visible = false
-            return false
-        })
-    }
 
     function test_accents() {
         var e = characterKey("e")
@@ -86,5 +77,99 @@ KeyboardTestCase {
         compare(accentPopup(three).visible, false)
         release(0, three)
         compare(typedText(), "3")
+    }
+
+    // Holding a letter and letting it go without a move types the letter, and only once
+    function test_holdAndRelease() {
+        var e = characterKey("e")
+        holdUntilPopup(e)
+        release(0, e)
+        compare(typedText(), "e")
+        compare(accentPopup(e).visible, false)
+    }
+
+    // The finger slides into the popup and chooses an accent: only the accent is typed
+    function test_slideToAccent() {
+        var e = characterKey("e")
+        holdUntilPopup(e)
+        // The third cell, above the key and two cells to the right
+        move(0, e, 2 * e.width, -e.height)
+        compare(e.accentIndex, 2)
+        release(0, e, 2 * e.width, -e.height)
+        compare(typedText(), "é")
+        compare(accentPopup(e).visible, false)
+    }
+
+    // The finger may also slide along the row of keys, below the popup
+    function test_slideBelowPopup() {
+        var e = characterKey("e")
+        holdUntilPopup(e)
+        move(0, e, 3 * e.width, 0)
+        release(0, e, 3 * e.width, 0)
+        compare(typedText(), "ê")
+    }
+
+    // Away from the key and from the popup the finger chooses nothing: a way out without typing
+    function test_slideAway() {
+        var e = characterKey("e")
+        holdUntilPopup(e)
+        move(0, e, 0, 3 * e.height)
+        compare(e.accentIndex, -1)
+        release(0, e, 0, 3 * e.height)
+        compare(typedText(), "")
+        compare(accentPopup(e).visible, false)
+        tap(characterKey("k"))
+        compare(typedText(), "k")
+    }
+
+    // The popup stayed on the screen after a long press, and the next tap typed under it (to-do 269)
+    function test_tapAfterAccents() {
+        var e = characterKey("e")
+        holdUntilPopup(e)
+        release(0, e)
+        tap(characterKey("k"))
+        compare(typedText(), "ek")
+        compare(accentPopup(e).visible, false)
+    }
+
+    // A second finger closes the popup: the held letter types its choice, then the new key types
+    function test_secondFingerClosesAccents() {
+        var e = characterKey("e")
+        var k = characterKey("k")
+        holdUntilPopup(e)
+        press(1, k)
+        compare(accentPopup(e).visible, false)
+        compare(typedText(), "e")
+        release(1, k)
+        compare(typedText(), "ek")
+        release(0, e)
+        compare(typedText(), "ek")
+    }
+
+    // A capital accent with Shift; the Shift goes off after it as after any letter
+    function test_shiftedAccent() {
+        tap(functionKey(Qt.Key_Shift))
+        var e = characterKey("E")
+        holdUntilPopup(e)
+        move(0, e, 2 * e.width, -e.height)
+        release(0, e, 2 * e.width, -e.height)
+        compare(typedText(), "É")
+        tap(characterKey("k"))
+        compare(typedText(), "Ék")
+    }
+
+    // Near the right edge the accents go to the left, so that all of them are on the screen
+    function test_accentsAtTheRightEdge() {
+        var o = characterKey("o")
+        holdUntilPopup(o)
+        var popup = accentPopup(o)
+        var left = popup.mapToItem(keyboard, 0, 0).x
+        verify(left >= 0 && left + popup.width <= keyboard.width, "the popup is on the keyboard: " + left)
+        move(0, o, -2 * o.width, -o.height)
+        release(0, o, -2 * o.width, -o.height)
+        compare(typedText(), "ô")
+        holdUntilPopup(o)
+        release(0, o)
+        compare(typedText(), "ôo")
     }
 }

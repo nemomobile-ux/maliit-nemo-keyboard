@@ -45,9 +45,23 @@ KeyBase  {
     property string accents
     // The accents in the case of the letter
     readonly property string accentCaptions: isShifted ? accents.toUpperCase() : accents
+    // The popup with the accents shows while the key is held. The finger chooses one of them: the letter itself at
+    // first, none when the finger leaves the key and the popup.
+    readonly property bool accentsOpen: showMore.visible
+    property int accentIndex: -1
+    readonly property string accentText: accentIndex >= 0 ? accentCaptions[accentIndex] : ""
+    // Near the right edge of the keyboard the accents go from the key to the left
+    property bool accentsRightToLeft
     property alias text: key_label.text
     key: Qt.Key_Multi_key
+    // The magnified letter would cover the accents
+    showPopper: !accentsOpen
 
+    onPressedChanged: {
+        if (!pressed) {
+            showMore.visible = false
+        }
+    }
 
     Rectangle {
         color: parent.pressed ? Theme.fillDarkColor : Theme.fillColor
@@ -80,41 +94,49 @@ KeyBase  {
 
     function showMeMore() {
         if (accents != "" && !inSymView) {
+            accentsRightToLeft = mapToItem(keyboard, 0, 0).x + width * accents.length > keyboard.width
+            accentIndex = 0
             showMore.visible = true
         }
+    }
+
+    // x and y in the coordinates of the key. The cells are as wide as the key and start above it.
+    function selectAccent(x, y) {
+        if (y < -2 * height || y > 2 * height) {
+            accentIndex = -1
+            return
+        }
+        var cell = Math.floor((accentsRightToLeft ? width - x : x) / width)
+        accentIndex = Math.max(0, Math.min(accentCaptions.length - 1, cell))
     }
 
     Rectangle {
         id: showMore
         objectName: "accentPopup"
         height: aCharKey.height
-        width: aCharKey.height * accents.length
+        width: aCharKey.width * aCharKey.accents.length
+        x: aCharKey.accentsRightToLeft ? aCharKey.width - width : 0
+        y: -height
         color: Theme.accentColor
         visible: false
 
-        anchors{
-            horizontalCenter: parent.horizontalCenter
-            bottom: parent.top
-        }
-
-        onVisibleChanged: {
-            if(x < 0) {
-                x = 0
-            }
-        }
-
-        InverseMouseArea{
-            id: closeShowMore
-            anchors.fill: parent
-            onPressed: showMore.visible = false
+        Rectangle {
+            visible: aCharKey.accentIndex >= 0
+            width: aCharKey.width
+            height: parent.height
+            x: aCharKey.accentsRightToLeft ? parent.width - (aCharKey.accentIndex + 1) * width
+                                           : aCharKey.accentIndex * width
+            color: Theme.fillDarkColor
         }
 
         Row {
             objectName: "accentRow"
+            layoutDirection: aCharKey.accentsRightToLeft ? Qt.RightToLeft : Qt.LeftToRight
+            anchors.fill: parent
             Repeater{
                 model: accentCaptions.length
                 delegate: Text{
-                    width: aCharKey.height
+                    width: aCharKey.width
                     height: aCharKey.height
                     text: accentCaptions[index]
                     horizontalAlignment: Text.AlignHCenter
@@ -123,13 +145,6 @@ KeyBase  {
                     font.styleName: Theme.fontStyleName
                     font.pixelSize: aCharKey.height*0.5
                     color:Theme.textColor
-                    MouseArea{
-                        anchors.fill: parent
-                        onClicked: {
-                            MInputMethodQuick.sendCommit(accentCaptions[index])
-                            showMore.visible = false
-                        }
-                    }
                 }
             }
         }

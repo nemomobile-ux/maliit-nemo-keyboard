@@ -100,15 +100,18 @@ Item {
             resetShift = false
         }
 
-        if ((pressedKey.key === Qt.Key_Multi_key) && (pressedKey.text.length)) {
+        // A held letter types the accent chosen in its popup, or nothing
+        var text = pressedKey.accentsOpen ? pressedKey.accentText : pressedKey.text
+
+        if ((pressedKey.key === Qt.Key_Multi_key) && (text.length)) {
             // A letter continues the word, a digit or a punctuation mark ends it. The word changes before the commit:
             // the editor may report its new text during the commit.
-            if (pressedKey.text.toLowerCase() !== pressedKey.text.toUpperCase()) {
-                preedit += pressedKey.text
+            if (text.toLowerCase() !== text.toUpperCase()) {
+                preedit += text
             } else {
                 preedit = ""
             }
-            MInputMethodQuick.sendCommit(pressedKey.text)
+            MInputMethodQuick.sendCommit(text)
         } else if (pressedKey.key === Qt.Key_Space) {
             preedit = ""
             MInputMethodQuick.sendCommit(" ")

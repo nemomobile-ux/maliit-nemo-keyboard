@@ -304,6 +304,13 @@ Item {
                 return
             }
 
+            // While the accents show, the finger stays on its key and chooses an accent
+            if (point.pressedKey && point.pressedKey.accentsOpen) {
+                var keyPoint = keysArea.mapToItem(point.pressedKey, point.x, point.y)
+                point.pressedKey.selectAccent(keyPoint.x, keyPoint.y)
+                continue
+            }
+
             updatePressedKey(point)
         }
     }
