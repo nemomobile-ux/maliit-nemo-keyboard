@@ -116,6 +116,16 @@ void ut_layoutsModel::layout()
     QVERIFY(!keyboard.value("name").toString().isEmpty());
     QVERIFY(!keyboard.value("local_name").toString().isEmpty());
 
+    // Each letter has one key; as in InScript, these Bengali and Tamil letters have two
+    QString lettersTwice;
+    if (code == "bn") {
+        lettersTwice = "ব";
+    } else if (code == "ta") {
+        lettersTwice = "பகதட";
+    }
+    QStringList letters;
+    // Each symbol has one key in its symbol view
+    QString symbols[2];
     for (int row = 1; row <= 3; row++) {
         const QString rowName = "row" + QString::number(row);
         const QJsonArray keys = keyboard.value(rowName).toArray();
@@ -130,6 +140,16 @@ void ut_layoutsModel::layout()
             for (const QChar character : letter) {
                 QVERIFY2(letter.size() == 1 || character.isLetter() || character.isMark(),
                     qPrintable(rowName + " key " + key.toString() + ": the letter is " + letter));
+            }
+            QVERIFY2(!letters.contains(letter) || lettersTwice.contains(letter),
+                qPrintable(rowName + " key " + key.toString() + ": " + letter + " is on two keys"));
+            letters << letter;
+            for (int view = 0; view < 2; view++) {
+                const QChar symbol = key.toString().at(key.toString().size() - 2 + view);
+                QVERIFY2(!symbols[view].contains(symbol),
+                    qPrintable(rowName + " key " + key.toString() + ": " + symbol + " is twice in symbol view "
+                        + QString::number(view + 1)));
+                symbols[view] += symbol;
             }
         }
     }
