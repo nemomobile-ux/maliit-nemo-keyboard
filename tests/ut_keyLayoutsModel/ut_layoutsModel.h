@@ -31,6 +31,7 @@ private slots:
     void lastLeyboardLayout();
     void keepLastLayout();
     void readFilesOnce();
+    void brokenLayoutFile();
     void installedLayouts();
     void layout_data();
     void layout();

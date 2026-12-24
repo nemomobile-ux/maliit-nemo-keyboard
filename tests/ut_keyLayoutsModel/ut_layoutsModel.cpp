@@ -107,6 +107,35 @@ void ut_layoutsModel::readFilesOnce()
     delete keyboardModel;
 }
 
+// A file that is not a layout (not JSON, or not an object) is left out of the list; the others still load
+void ut_layoutsModel::brokenLayoutFile()
+{
+    QTemporaryDir prefix;
+    const QString layoutsDir = prefix.path() + "/usr/share/glacier-keyboard/layouts";
+    QVERIFY(QDir().mkpath(layoutsDir));
+    QVERIFY(QFile::copy(qEnvironmentVariable("KEYBOARD_PREFIX_PATH") + "/usr/share/glacier-keyboard/layouts/en.json",
+        layoutsDir + "/en.json"));
+    QFile broken(layoutsDir + "/aa.json");
+    QVERIFY(broken.open(QIODevice::WriteOnly));
+    broken.write("{ \"code\" : \"aa\", ");
+    broken.close();
+    QFile array(layoutsDir + "/ab.json");
+    QVERIFY(array.open(QIODevice::WriteOnly));
+    array.write("[]");
+    array.close();
+
+    const QByteArray sourcePrefix = qgetenv("KEYBOARD_PREFIX_PATH");
+    qputenv("KEYBOARD_PREFIX_PATH", prefix.path().toUtf8());
+    KeyboardsLayoutModel* keyboardModel = new KeyboardsLayoutModel(this);
+    qputenv("KEYBOARD_PREFIX_PATH", sourcePrefix);
+
+    QCOMPARE(keyboardModel->rowCount(QModelIndex()), 1);
+    QCOMPARE(keyboardModel->data(keyboardModel->index(0), Qt::UserRole).toString(), QString("en"));
+    QCOMPARE(keyboardModel->getKeyboardByCode("en").value("row1").toArray().size(), 10);
+    QVERIFY(keyboardModel->getKeyboardByCode("aa").isEmpty());
+    delete keyboardModel;
+}
+
 // The model reads the layouts of the source tree: KEYBOARD_PREFIX_PATH is set in CMakeLists.txt
 static QStringList sourceLayoutCodes()
 {
