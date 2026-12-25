@@ -35,14 +35,14 @@ Page {
         id: keyboardModel
     }
 
-    RightCheckBox {
+    CheckDelegate {
         id: digitRowCheck
         width: parent.width
         anchors{
             top: parent.top
             topMargin: Theme.itemSpacingLarge
         }
-        label: qsTr("Row of digits")
+        text: qsTr("Row of digits")
         checked: keyboardModel.digitRow
         onClicked: keyboardModel.digitRow = checked
     }
