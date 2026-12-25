@@ -55,7 +55,7 @@ public:
 
     int contentType() { return m_contentType; }
     void setContentType(int type);
-    QJsonObject getContentTypeLayout(QString jsonString) const;
+    QJsonObject getContentTypeLayout(const QJsonObject& file) const;
 
 signals:
     void enabledKeyboardsChanged();
@@ -65,7 +65,8 @@ signals:
 
 private:
     QHash<int, QByteArray> m_hash;
-    QStringList m_layoutsFiles;
+    // The layout files, parsed, sorted by file name
+    QList<QJsonObject> m_layouts;
     QString m_configFilePath;
     int m_contentType;
     const QString m_layoutsDir;

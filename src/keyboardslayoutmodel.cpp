@@ -40,12 +40,22 @@ KeyboardsLayoutModel::KeyboardsLayoutModel(QObject* parent)
     , m_layoutsDir(qEnvironmentVariable("KEYBOARD_PREFIX_PATH") + "/usr/share/glacier-keyboard/layouts")
 #endif
 {
+    QStringList layoutsFiles;
     QDirIterator it(m_layoutsDir, QStringList() << "*.json", QDir::Files);
     while (it.hasNext()) {
-        m_layoutsFiles << it.next();
+        layoutsFiles << it.next();
     }
     // The directory lists the files in no fixed order; the settings list the layouts by code
-    m_layoutsFiles.sort();
+    layoutsFiles.sort();
+    // Each file is read once: the settings list asks for several roles of every row while it scrolls
+    for (const QString& fileName : layoutsFiles) {
+        QFile file(fileName);
+        QJsonObject layout;
+        if (file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+            layout = QJsonDocument::fromJson(file.readAll()).object();
+        }
+        m_layouts << layout;
+    }
 
     m_hash.insert(Qt::UserRole, QByteArray("code"));
     m_hash.insert(Qt::UserRole + 1, QByteArray("name"));
@@ -80,34 +90,27 @@ KeyboardsLayoutModel::KeyboardsLayoutModel(QObject* parent)
 
 int KeyboardsLayoutModel::rowCount(const QModelIndex& parent) const
 {
-    return m_layoutsFiles.count();
+    return m_layouts.size();
 }
 
 QVariant KeyboardsLayoutModel::data(const QModelIndex& index, int role) const
 {
     Q_UNUSED(role);
-    if (!index.isValid()) {
+    if (!index.isValid() || index.row() >= m_layouts.size()) {
         return QVariant();
     }
 
-    QFile file(m_layoutsFiles.at(index.row()));
-    file.open(QIODevice::ReadOnly | QIODevice::Text);
-    QString val = file.readAll();
+    const QJsonObject file = m_layouts.at(index.row());
+    qDebug() << file.value("name").toString();
 
-    if (index.row() >= m_layoutsFiles.size()) {
-        return QVariant();
-    }
-
-    qDebug() << QJsonDocument::fromJson(val.toUtf8()).object().value("name").toString();
-
-    QJsonObject layout = getContentTypeLayout(val.toUtf8());
+    const QJsonObject layout = getContentTypeLayout(file);
 
     if (role == Qt::UserRole) {
-        return QJsonDocument::fromJson(val.toUtf8()).object().value("code").toString();
+        return file.value("code").toString();
     } else if (role == Qt::UserRole + 1) {
-        return QJsonDocument::fromJson(val.toUtf8()).object().value("name").toString();
+        return file.value("name").toString();
     } else if (role == Qt::UserRole + 2) {
-        return QJsonDocument::fromJson(val.toUtf8()).object().value("local_name").toString();
+        return file.value("local_name").toString();
     } else if (role == Qt::UserRole + 3) {
         return layout.value("row1").toString();
     } else if (role == Qt::UserRole + 4) {
@@ -194,9 +197,8 @@ void KeyboardsLayoutModel::setContentType(int type)
     endResetModel();
 }
 
-QJsonObject KeyboardsLayoutModel::getContentTypeLayout(QString jsonString) const
+QJsonObject KeyboardsLayoutModel::getContentTypeLayout(const QJsonObject& file) const
 {
-    QJsonObject keyboardlayout;
     QString layoutObject = "base";
     if (m_contentType == 3) {
         layoutObject = "email";
@@ -206,29 +208,27 @@ QJsonObject KeyboardsLayoutModel::getContentTypeLayout(QString jsonString) const
         layoutObject = "url";
     }
 
-    keyboardlayout = QJsonDocument::fromJson(jsonString.toUtf8()).object().value(layoutObject).toObject();
+    QJsonObject keyboardlayout = file.value(layoutObject).toObject();
     if (keyboardlayout.isEmpty()) {
         qWarning() << "layout" << layoutObject << "is empty. Use base layout";
-        keyboardlayout = QJsonDocument::fromJson(jsonString.toUtf8()).object().value("base").toObject();
+        keyboardlayout = file.value("base").toObject();
     }
-    keyboardlayout.insert("code", QJsonDocument::fromJson(jsonString.toUtf8()).object().value("code"));
-    keyboardlayout.insert("name", QJsonDocument::fromJson(jsonString.toUtf8()).object().value("name"));
-    keyboardlayout.insert("local_name", QJsonDocument::fromJson(jsonString.toUtf8()).object().value("local_name"));
+    keyboardlayout.insert("code", file.value("code"));
+    keyboardlayout.insert("name", file.value("name"));
+    keyboardlayout.insert("local_name", file.value("local_name"));
 
     return keyboardlayout;
 }
 
 QJsonObject KeyboardsLayoutModel::getKeyboardByCode(QString code)
 {
-    QJsonObject keyboard;
-    QFile keyboardLayoutFile(m_layoutsDir + "/" + code + ".json");
-    if (keyboardLayoutFile.exists()) {
-        keyboardLayoutFile.open(QIODevice::ReadOnly | QIODevice::Text);
-        QString layout = keyboardLayoutFile.readAll();
-        keyboard = getContentTypeLayout(layout);
+    for (const QJsonObject& file : std::as_const(m_layouts)) {
+        if (file.value("code").toString() == code) {
+            return getContentTypeLayout(file);
+        }
     }
 
-    return keyboard;
+    return QJsonObject();
 }
 
 bool KeyboardsLayoutModel::digitRow() const
