@@ -51,8 +51,8 @@ Column {
     leftPadding: Theme.itemSpacingExtraSmall/2
     rightPadding: leftPadding
 
-    // Four rows between the top and the bottom padding
-    property int keyHeight: (keyArea.height - topPadding - bottomPadding) / 4
+    // Four rows between the top and the bottom padding, five with the digit row
+    property int keyHeight: (keyArea.height - topPadding - bottomPadding) / (keyboard.digitRow ? 5 : 4)
 
     property int totalCharButtons: Math.max(keyboardLayout["row1"].length, keyboardLayout["row2"].length, keyboardLayout["row3"].length)
     property int keyWidth: (keyArea.width-leftPadding*(totalCharButtons+1))/totalCharButtons
@@ -62,6 +62,18 @@ Column {
 
     function changeCurrentKeyboard() {
         keyboard.changeCurrentKeyboard()
+    }
+
+    Row { //Row of the digits, from the layout
+        anchors.horizontalCenter: parent.horizontalCenter
+        visible: keyboard.digitRow
+        Repeater {
+            model: keyboardLayout["digits"]
+            LandscapeCharacterKey {
+                caption: modelData
+                captionShifted: modelData
+            }
+        }
     }
 
     Row { //Row 1

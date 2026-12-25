@@ -29,11 +29,14 @@ void ut_layoutsModel::init()
 {
     MDConfItem enabledLayoutConfigItem("/tests/glacier/keyboard/enabledLayouts");
     MDConfItem lastKeyboardLayout("/tests/glacier/keyboard/lastKeyboard");
+    MDConfItem digitRow("/tests/glacier/keyboard/digitRow");
     enabledLayoutConfigItem.unset();
     lastKeyboardLayout.unset();
+    digitRow.unset();
     // Wait until dconf has written the values: the model reads them through its own client
     enabledLayoutConfigItem.sync();
     lastKeyboardLayout.sync();
+    digitRow.sync();
 }
 
 void ut_layoutsModel::enableKeyboardLayout()
@@ -73,6 +76,21 @@ void ut_layoutsModel::enabledKeyboards()
     KeyboardsLayoutModel* keyboardModel = new KeyboardsLayoutModel(this);
     QCOMPARE(1, keyboardModel->enabledKeyboards().count());
     delete keyboardModel;
+}
+
+// The digit row is off at first; the setting keeps the value for the keyboard, which has its own model
+void ut_layoutsModel::digitRow()
+{
+    KeyboardsLayoutModel settingsModel;
+    KeyboardsLayoutModel keyboardModel;
+    QCOMPARE(settingsModel.digitRow(), false);
+    QSignalSpy changed(&keyboardModel, &KeyboardsLayoutModel::digitRowChanged);
+    settingsModel.setDigitRow(true);
+    QCOMPARE(settingsModel.digitRow(), true);
+    QTRY_COMPARE(keyboardModel.digitRow(), true);
+    QVERIFY(changed.count() > 0);
+    settingsModel.setDigitRow(false);
+    QTRY_COMPARE(keyboardModel.digitRow(), false);
 }
 
 void ut_layoutsModel::lastLeyboardLayout()
@@ -133,6 +151,13 @@ void ut_layoutsModel::layout()
     QCOMPARE(keyboard.value("code").toString(), code);
     QVERIFY(!keyboard.value("name").toString().isEmpty());
     QVERIFY(!keyboard.value("local_name").toString().isEmpty());
+
+    // The digit row of the setting: ten keys of one digit each
+    const QJsonArray digits = keyboard.value("digits").toArray();
+    QCOMPARE(digits.size(), 10);
+    for (const QJsonValue& digit : digits) {
+        QVERIFY2(digit.toString().size() == 1 && digit.toString().at(0).isDigit(), qPrintable(digit.toString()));
+    }
 
     // Each letter has one key; as in InScript, these Bengali and Tamil letters have two
     QString lettersTwice;
@@ -244,11 +269,14 @@ void ut_layoutsModel::cleanup()
 {
     MDConfItem enabledLayoutConfigItem("/tests/glacier/keyboard/enabledLayouts");
     MDConfItem lastKeyboardLayout("/tests/glacier/keyboard/lastKeyboard");
+    MDConfItem digitRow("/tests/glacier/keyboard/digitRow");
     enabledLayoutConfigItem.unset();
     lastKeyboardLayout.unset();
+    digitRow.unset();
     // Wait until dconf has written the values: the model reads them through its own client
     enabledLayoutConfigItem.sync();
     lastKeyboardLayout.sync();
+    digitRow.sync();
 }
 
 QTEST_MAIN(ut_layoutsModel)

@@ -25,6 +25,7 @@ KeyboardTestCase {
         keyboard.layout.inSymView = false
         keyboard.keyboardLayout = layoutsModel.getKeyboardByCode("en")
         keyboard.enabledKeyboards = ["en"]
+        keyboard.digitRow = false
         turn(0)
     }
 
@@ -88,6 +89,8 @@ KeyboardTestCase {
                 data.push({ tag: code + orientation, code: code, angle: angle, enabled: [code] })
                 data.push({ tag: code + orientation + " with the language key", code: code, angle: angle,
                             enabled: [code, "en"] })
+                data.push({ tag: code + orientation + " with the digit row", code: code, angle: angle,
+                            enabled: [code], digitRow: true })
             }
         }
         return data
@@ -96,6 +99,7 @@ KeyboardTestCase {
     function test_layouts(data) {
         turn(data.angle)
         keyboard.enabledKeyboards = data.enabled
+        keyboard.digitRow = data.digitRow === true
         keyboard.keyboardLayout = layoutsModel.getKeyboardByCode(data.code)
         compare(keysOutside(), "", "letters: keys outside " + keyboard.layout.width + "x" + keyboard.layout.height)
         keyboard.layout.inSymView = true

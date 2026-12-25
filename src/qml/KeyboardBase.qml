@@ -84,6 +84,8 @@ Item {
     property variant keyboardLayout: keyboardModel.getKeyboardByCode(lastKeyboardLayout)
     property variant enabledKeyboards: keyboardModel.enabledKeyboards
     property alias lastKeyboardLayout: keyboardModel.lastKeyboardLayout
+    // The setting: a row of the digits above the letters
+    property bool digitRow: keyboardModel.digitRow
     // The key beside the space bar types the at sign in email address fields and the slash in web address fields
     // (Maliit.EmailContentType 3, UrlContentType 4), as in Sailfish OS; the dot is on the other side
     readonly property string commaKeyCaption: MInputMethodQuick.contentType === 3 ? "@"

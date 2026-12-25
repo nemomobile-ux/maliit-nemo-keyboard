@@ -29,6 +29,7 @@ private slots:
     void enableKeyboardLayout();
     void enableKeepsRows();
     void enabledKeyboards();
+    void digitRow();
     void lastLeyboardLayout();
     void installedLayouts();
     void layout_data();
