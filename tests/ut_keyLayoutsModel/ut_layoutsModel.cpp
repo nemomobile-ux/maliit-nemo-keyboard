@@ -108,6 +108,19 @@ void ut_layoutsModel::lastLeyboardLayout()
     delete keyboardModel;
 }
 
+// The settings let the user turn off any layout; the last one stays on, the keyboard needs a layout
+void ut_layoutsModel::keepLastLayout()
+{
+    KeyboardsLayoutModel* keyboardModel = new KeyboardsLayoutModel(this);
+    QTRY_COMPARE(keyboardModel->enabledKeyboards(), QStringList({ "en" }));
+    keyboardModel->setKeyboardLayoutEnabled("en", false);
+    // A change would come through the event loop
+    QTest::qWait(200);
+    QCOMPARE(keyboardModel->enabledKeyboards(), QStringList({ "en" }));
+    QCOMPARE(keyboardModel->lastKeyboardLayout(), QString("en"));
+    delete keyboardModel;
+}
+
 // The model reads the layouts of the source tree: KEYBOARD_PREFIX_PATH is set in CMakeLists.txt
 static QStringList sourceLayoutCodes()
 {
