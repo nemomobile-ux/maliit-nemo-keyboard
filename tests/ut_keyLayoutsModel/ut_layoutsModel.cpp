@@ -300,6 +300,28 @@ void ut_layoutsModel::longPressLetters()
     QCOMPARE(added.join(""), letters);
 }
 
+static QStringList debugMessages;
+
+static void collectDebugMessage(QtMsgType type, const QMessageLogContext& context, const QString& message)
+{
+    Q_UNUSED(context);
+    if (type == QtDebugMsg) {
+        debugMessages << message;
+    }
+}
+
+// The settings list asks for every role of every row while it scrolls: no log line for each
+void ut_layoutsModel::dataPrintsNothing()
+{
+    KeyboardsLayoutModel* keyboardModel = new KeyboardsLayoutModel(this);
+    debugMessages.clear();
+    QtMessageHandler testHandler = qInstallMessageHandler(collectDebugMessage);
+    keyboardModel->data(keyboardModel->index(0), Qt::UserRole + 1);
+    qInstallMessageHandler(testHandler);
+    QCOMPARE(debugMessages, QStringList());
+    delete keyboardModel;
+}
+
 void ut_layoutsModel::cleanup()
 {
     MDConfItem enabledLayoutConfigItem("/tests/glacier/keyboard/enabledLayouts");

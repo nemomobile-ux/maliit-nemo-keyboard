@@ -101,8 +101,6 @@ QVariant KeyboardsLayoutModel::data(const QModelIndex& index, int role) const
     }
 
     const QJsonObject file = m_layouts.at(index.row());
-    qDebug() << file.value("name").toString();
-
     const QJsonObject layout = getContentTypeLayout(file);
 
     if (role == Qt::UserRole) {
