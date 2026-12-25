@@ -50,11 +50,17 @@ KeyboardsLayoutModel::KeyboardsLayoutModel(QObject* parent)
     // Each file is read once: the settings list asks for several roles of every row while it scrolls
     for (const QString& fileName : layoutsFiles) {
         QFile file(fileName);
-        QJsonObject layout;
-        if (file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-            layout = QJsonDocument::fromJson(file.readAll()).object();
+        if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+            qWarning() << "Cannot read the keyboard layout" << fileName;
+            continue;
         }
-        m_layouts << layout;
+        QJsonParseError error;
+        const QJsonDocument document = QJsonDocument::fromJson(file.readAll(), &error);
+        if (error.error != QJsonParseError::NoError || !document.isObject()) {
+            qWarning() << "The keyboard layout" << fileName << "is not a JSON object:" << error.errorString();
+            continue;
+        }
+        m_layouts << document.object();
     }
 
     m_hash.insert(Qt::UserRole, QByteArray("code"));
