@@ -21,6 +21,7 @@ import QtQuick
 import Nemo
 import Nemo.Controls
 
+import Glacier.Controls.Settings
 import Glacier.Keyboard
 
 Page {
