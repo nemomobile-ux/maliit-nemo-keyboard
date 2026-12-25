@@ -56,8 +56,9 @@ Column {
     property int totalCharButtons: Math.max(keyboardLayout["row1"].length, keyboardLayout["row2"].length,
                                             keyboardLayout["row3"].length + 2)
 
-    // Four rows between the top and the bottom padding, five with the digit row
-    property int keyHeight: (keyArea.height - topPadding - bottomPadding) / (keyboard.digitRow ? 5 : 4)
+    // Four rows, one more with the digit row, one more with the accent row (row0)
+    property int keyHeight: (keyArea.height - topPadding - bottomPadding)
+                            / ((keyboard.digitRow ? 5 : 4) + (keyboardLayout["row0"] ? 1 : 0))
     property int keyWidth: (keyArea.width-leftPadding*(totalCharButtons+1))/totalCharButtons
 
     function changeCurrentKeyboard() {
@@ -73,6 +74,19 @@ Column {
                 width: keyArea.width / totalCharButtons
                 caption: modelData
                 captionShifted: modelData
+            }
+        }
+    }
+
+    Row { //Row of the accented letters, in the layouts that have one
+        anchors.horizontalCenter: parent.horizontalCenter
+        Repeater {
+            model: keyboardLayout["row0"] ? keyboardLayout["row0"] : []
+            PortraitCharacterKey {
+                width: keyArea.width / totalCharButtons
+                caption: modelData
+                captionShifted: modelData.toUpperCase()
+                accents: keyboardLayout["accents_row0"][index]
             }
         }
     }
