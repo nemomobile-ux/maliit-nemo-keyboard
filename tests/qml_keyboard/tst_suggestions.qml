@@ -24,13 +24,19 @@ KeyboardTestCase {
         compare(typedText(), word)
     }
 
-    // "wor" is no word: hunspell alone suggested corrections such as "war"; the completions come first
+    // "wor" is no word: hunspell alone suggested corrections such as "war"; the completions come first.
+    // The bar may still show the completions of "wo" (would world women): wait for those of "wor".
     function test_completion() {
         typeWord("wor")
-        tryVerify(function() { return suggestions().indexOf("world") >= 0 }, 5000, "world is suggested")
-        const words = suggestions()
-        for (let i = 0; i < words.length; i++)
-            verify(words[i].startsWith("wor"), "only completions of wor: " + words.join(" "))
+        function completesWor(words) {
+            return words.indexOf("world") >= 0 && words.every(function(word) { return word.startsWith("wor") })
+        }
+        let words = suggestions()
+        for (let i = 0; i < 50 && !completesWor(words); i++) {
+            wait(100)
+            words = suggestions()
+        }
+        verify(completesWor(words), "only completions of wor, world among them: " + words.join(" "))
     }
 
     // A capital at the start stays
