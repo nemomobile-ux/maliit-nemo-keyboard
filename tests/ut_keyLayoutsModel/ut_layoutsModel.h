@@ -35,6 +35,7 @@ private slots:
     void readFilesOnce();
     void brokenLayoutFile();
     void installedLayouts();
+    void keyboardFollowsSettings();
     void layout_data();
     void layout();
     void longPressLetters_data();

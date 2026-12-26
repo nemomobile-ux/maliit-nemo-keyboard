@@ -196,6 +196,23 @@ void ut_layoutsModel::installedLayouts()
     delete keyboardModel;
 }
 
+// The keyboard has its own model: it sees a layout turned on, and the next layout when its own is turned off
+void ut_layoutsModel::keyboardFollowsSettings()
+{
+    KeyboardsLayoutModel settingsModel;
+    KeyboardsLayoutModel keyboardModel;
+    QSignalSpy enabledChanged(&keyboardModel, &KeyboardsLayoutModel::enabledKeyboardsChanged);
+    QSignalSpy lastChanged(&keyboardModel, &KeyboardsLayoutModel::lastKeyboardLayoutChanged);
+
+    settingsModel.setKeyboardLayoutEnabled("de", true);
+    QTRY_VERIFY(enabledChanged.count() > 0);
+    QCOMPARE(keyboardModel.enabledKeyboards(), QStringList({ "en", "de" }));
+
+    settingsModel.setKeyboardLayoutEnabled("en", false);
+    QTRY_VERIFY(lastChanged.count() > 0);
+    QCOMPARE(keyboardModel.lastKeyboardLayout(), QString("de"));
+}
+
 void ut_layoutsModel::layout_data()
 {
     QTest::addColumn<QString>("code");
