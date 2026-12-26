@@ -50,3 +50,6 @@ install(DIRECTORY qml/org/nemomobile
 
 install(DIRECTORY layouts/
     DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/glacier-keyboard/layouts)
+
+install(FILES data/presage.xml
+    DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/glacier-keyboard)

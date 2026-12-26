@@ -79,6 +79,20 @@ Page {
                 checked: keyboardModel.digitRow
                 onClicked: keyboardModel.digitRow = checked
             }
+
+            CheckDelegate {
+                width: parent.width
+                text: qsTr("Word suggestions")
+                checked: keyboardModel.wordSuggestions
+                onClicked: keyboardModel.wordSuggestions = checked
+            }
+
+            CheckDelegate {
+                width: parent.width
+                text: qsTr("Capital letter at the start of a sentence")
+                checked: keyboardModel.sentenceCapitals
+                onClicked: keyboardModel.sentenceCapitals = checked
+            }
         }
     }
 }

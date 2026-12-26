@@ -21,11 +21,12 @@ target_link_libraries(tst_keyboard
     Qt6::QuickTest
     PkgConfig::MALLIT-FRAMEWORK)
 
-# The layouts of the source tree, the system hunspell dictionaries and presage databases under KEYBOARD_PREFIX_PATH,
-# as in ui_steps
+# The layouts and presage settings of the source tree, the system hunspell dictionaries and presage databases under
+# KEYBOARD_PREFIX_PATH, as in ui_steps
 set(KEYBOARD_TEST_PREFIX ${CMAKE_CURRENT_BINARY_DIR}/prefix)
 file(MAKE_DIRECTORY ${KEYBOARD_TEST_PREFIX}/usr/share/glacier-keyboard)
 file(CREATE_LINK ${CMAKE_SOURCE_DIR}/layouts ${KEYBOARD_TEST_PREFIX}/usr/share/glacier-keyboard/layouts SYMBOLIC)
+file(CREATE_LINK ${CMAKE_SOURCE_DIR}/data/presage.xml ${KEYBOARD_TEST_PREFIX}/usr/share/glacier-keyboard/presage.xml SYMBOLIC)
 file(CREATE_LINK /usr/share/hunspell ${KEYBOARD_TEST_PREFIX}/usr/share/hunspell SYMBOLIC)
 file(CREATE_LINK /usr/share/presage ${KEYBOARD_TEST_PREFIX}/usr/share/presage SYMBOLIC)
 set(KEYBOARD_TEST_HOME ${CMAKE_CURRENT_BINARY_DIR}/home)

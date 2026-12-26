@@ -30,12 +30,16 @@ KeyboardsLayoutModel::KeyboardsLayoutModel(QObject* parent)
     : m_enabledLayoutConfigItem("/tests/glacier/keyboard/enabledLayouts")
     , m_lastKeyboardLayout("/tests/glacier/keyboard/lastKeyboard")
     , m_digitRow("/tests/glacier/keyboard/digitRow")
+    , m_wordSuggestions("/tests/glacier/keyboard/wordSuggestions")
+    , m_sentenceCapitals("/tests/glacier/keyboard/sentenceCapitals")
     , m_contentType(0)
     , m_layoutsDir(qEnvironmentVariable("KEYBOARD_PREFIX_PATH") + "/usr/share/glacier-keyboard/layouts")
 #else
     : m_enabledLayoutConfigItem("/home/glacier/keyboard/enabledLayouts")
     , m_lastKeyboardLayout("/home/glacier/keyboard/lastKeyboard")
     , m_digitRow("/home/glacier/keyboard/digitRow")
+    , m_wordSuggestions("/home/glacier/keyboard/wordSuggestions")
+    , m_sentenceCapitals("/home/glacier/keyboard/sentenceCapitals")
     , m_contentType(0)
     , m_layoutsDir(qEnvironmentVariable("KEYBOARD_PREFIX_PATH") + "/usr/share/glacier-keyboard/layouts")
 #endif
@@ -95,6 +99,8 @@ KeyboardsLayoutModel::KeyboardsLayoutModel(QObject* parent)
     }
 
     connect(&m_digitRow, &MDConfItem::valueChanged, this, &KeyboardsLayoutModel::digitRowChanged);
+    connect(&m_wordSuggestions, &MDConfItem::valueChanged, this, &KeyboardsLayoutModel::wordSuggestionsChanged);
+    connect(&m_sentenceCapitals, &MDConfItem::valueChanged, this, &KeyboardsLayoutModel::sentenceCapitalsChanged);
 }
 
 int KeyboardsLayoutModel::rowCount(const QModelIndex& parent) const
@@ -251,4 +257,34 @@ void KeyboardsLayoutModel::setDigitRow(bool enabled)
     m_digitRow.set(enabled);
     m_digitRow.sync();
     emit digitRowChanged();
+}
+
+bool KeyboardsLayoutModel::wordSuggestions() const
+{
+    return m_wordSuggestions.value(true).toBool();
+}
+
+void KeyboardsLayoutModel::setWordSuggestions(bool enabled)
+{
+    if (enabled == wordSuggestions()) {
+        return;
+    }
+    m_wordSuggestions.set(enabled);
+    m_wordSuggestions.sync();
+    emit wordSuggestionsChanged();
+}
+
+bool KeyboardsLayoutModel::sentenceCapitals() const
+{
+    return m_sentenceCapitals.value(true).toBool();
+}
+
+void KeyboardsLayoutModel::setSentenceCapitals(bool enabled)
+{
+    if (enabled == sentenceCapitals()) {
+        return;
+    }
+    m_sentenceCapitals.set(enabled);
+    m_sentenceCapitals.sync();
+    emit sentenceCapitalsChanged();
 }

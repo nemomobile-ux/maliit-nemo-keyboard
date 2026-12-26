@@ -102,6 +102,15 @@ bool FakeInputMethod::autoCapitalizationEnabled() const
     return m_autoCapitalizationEnabled;
 }
 
+void FakeInputMethod::setAutoCapitalizationEnabled(bool enabled)
+{
+    if (m_autoCapitalizationEnabled == enabled) {
+        return;
+    }
+    m_autoCapitalizationEnabled = enabled;
+    emit autoCapitalizationChanged();
+}
+
 bool FakeInputMethod::hiddenText() const
 {
     return m_hiddenText;

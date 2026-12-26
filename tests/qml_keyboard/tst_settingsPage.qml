@@ -24,6 +24,8 @@ TestCase {
     function cleanup() {
         layoutsModel.digitRow = false
         layoutsModel.setKeyboardLayoutEnabled("cs", false)
+        layoutsModel.wordSuggestions = true
+        layoutsModel.sentenceCapitals = true
     }
 
     function findItem(item, accept) {
@@ -82,5 +84,22 @@ TestCase {
         mouseClick(check)
         verify(!check.checked)
         tryCompare(layoutsModel, "digitRow", false)
+    }
+
+    // The switches that are on by default
+    function test_onSwitches_data() {
+        return [
+            { tag: "suggestions", text: "Word suggestions", setting: "wordSuggestions" },
+            { tag: "capitals", text: "Capital letter at the start of a sentence", setting: "sentenceCapitals" }
+        ]
+    }
+
+    function test_onSwitches(data) {
+        const check = switchOf(openPage(), data.text)
+        verify(check.checked)
+        mouseClick(check)
+        tryCompare(layoutsModel, data.setting, false)
+        mouseClick(check)
+        tryCompare(layoutsModel, data.setting, true)
     }
 }

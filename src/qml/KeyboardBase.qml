@@ -63,9 +63,9 @@ Item {
     property Item layout
     property bool portraitMode
     // The suggestion bar takes room above the keys only where words are suggested: not in number, phone number, email
-    // address and web address fields (Maliit content types 1-4), not with prediction off. Dictionary words don't help
-    // in an address, and a tapped suggestion would add a space.
-    readonly property bool suggestionBar: MInputMethodQuick.predictionEnabled
+    // address and web address fields (Maliit content types 1-4), not with prediction off, not with the setting off.
+    // Dictionary words don't help in an address, and a tapped suggestion would add a space.
+    readonly property bool suggestionBar: keyboardModel.wordSuggestions && MInputMethodQuick.predictionEnabled
                                           && (MInputMethodQuick.contentType < 1 || MInputMethodQuick.contentType > 4)
 
     signal swipedDown()
@@ -524,6 +524,7 @@ Item {
         if (MInputMethodQuick.surroundingTextValid
                 && MInputMethodQuick.contentType === Maliit.FreeTextContentType
                 && MInputMethodQuick.autoCapitalizationEnabled
+                && keyboardModel.sentenceCapitals
                 && !MInputMethodQuick.hiddenText
                 && layout && layout.isShiftLocked === false) {
             var position = MInputMethodQuick.cursorPosition
