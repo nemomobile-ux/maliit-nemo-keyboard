@@ -32,6 +32,7 @@ file(CREATE_LINK /usr/share/presage ${KEYBOARD_TEST_PREFIX}/usr/share/presage SY
 set(KEYBOARD_TEST_HOME ${CMAKE_CURRENT_BINARY_DIR}/home)
 file(MAKE_DIRECTORY ${KEYBOARD_TEST_HOME})
 
+# Nemo.Ngf from tests/fake-qml records the key feedback, without ngfd
 add_test(NAME qml_keyboard
     COMMAND dbus-run-session -- $<TARGET_FILE:tst_keyboard> -input ${CMAKE_CURRENT_SOURCE_DIR})
 set_tests_properties(qml_keyboard PROPERTIES
@@ -40,4 +41,5 @@ set_tests_properties(qml_keyboard PROPERTIES
 KEYBOARD_PREFIX_PATH=${KEYBOARD_TEST_PREFIX};\
 HOME=${KEYBOARD_TEST_HOME};XDG_CONFIG_HOME=${KEYBOARD_TEST_HOME}/.config;\
 XDG_DATA_HOME=${KEYBOARD_TEST_HOME}/.local/share;XDG_CACHE_HOME=${KEYBOARD_TEST_HOME}/.cache"
-    ENVIRONMENT_MODIFICATION "QML_IMPORT_PATH=path_list_prepend:${CMAKE_BINARY_DIR}")
+    ENVIRONMENT_MODIFICATION "QML_IMPORT_PATH=path_list_prepend:${CMAKE_BINARY_DIR};\
+QML_IMPORT_PATH=path_list_prepend:${CMAKE_SOURCE_DIR}/tests/fake-qml")

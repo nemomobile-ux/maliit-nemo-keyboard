@@ -32,6 +32,8 @@ KeyboardsLayoutModel::KeyboardsLayoutModel(QObject* parent)
     , m_digitRow("/tests/glacier/keyboard/digitRow")
     , m_wordSuggestions("/tests/glacier/keyboard/wordSuggestions")
     , m_sentenceCapitals("/tests/glacier/keyboard/sentenceCapitals")
+    , m_keyVibration("/tests/glacier/keyboard/keyVibration")
+    , m_keySound("/tests/glacier/keyboard/keySound")
     , m_contentType(0)
     , m_layoutsDir(qEnvironmentVariable("KEYBOARD_PREFIX_PATH") + "/usr/share/glacier-keyboard/layouts")
 #else
@@ -40,6 +42,8 @@ KeyboardsLayoutModel::KeyboardsLayoutModel(QObject* parent)
     , m_digitRow("/home/glacier/keyboard/digitRow")
     , m_wordSuggestions("/home/glacier/keyboard/wordSuggestions")
     , m_sentenceCapitals("/home/glacier/keyboard/sentenceCapitals")
+    , m_keyVibration("/home/glacier/keyboard/keyVibration")
+    , m_keySound("/home/glacier/keyboard/keySound")
     , m_contentType(0)
     , m_layoutsDir(qEnvironmentVariable("KEYBOARD_PREFIX_PATH") + "/usr/share/glacier-keyboard/layouts")
 #endif
@@ -101,6 +105,8 @@ KeyboardsLayoutModel::KeyboardsLayoutModel(QObject* parent)
     connect(&m_digitRow, &MDConfItem::valueChanged, this, &KeyboardsLayoutModel::digitRowChanged);
     connect(&m_wordSuggestions, &MDConfItem::valueChanged, this, &KeyboardsLayoutModel::wordSuggestionsChanged);
     connect(&m_sentenceCapitals, &MDConfItem::valueChanged, this, &KeyboardsLayoutModel::sentenceCapitalsChanged);
+    connect(&m_keyVibration, &MDConfItem::valueChanged, this, &KeyboardsLayoutModel::keyVibrationChanged);
+    connect(&m_keySound, &MDConfItem::valueChanged, this, &KeyboardsLayoutModel::keySoundChanged);
 }
 
 int KeyboardsLayoutModel::rowCount(const QModelIndex& parent) const
@@ -287,4 +293,34 @@ void KeyboardsLayoutModel::setSentenceCapitals(bool enabled)
     m_sentenceCapitals.set(enabled);
     m_sentenceCapitals.sync();
     emit sentenceCapitalsChanged();
+}
+
+bool KeyboardsLayoutModel::keyVibration() const
+{
+    return m_keyVibration.value(true).toBool();
+}
+
+void KeyboardsLayoutModel::setKeyVibration(bool enabled)
+{
+    if (enabled == keyVibration()) {
+        return;
+    }
+    m_keyVibration.set(enabled);
+    m_keyVibration.sync();
+    emit keyVibrationChanged();
+}
+
+bool KeyboardsLayoutModel::keySound() const
+{
+    return m_keySound.value(false).toBool();
+}
+
+void KeyboardsLayoutModel::setKeySound(bool enabled)
+{
+    if (enabled == keySound()) {
+        return;
+    }
+    m_keySound.set(enabled);
+    m_keySound.sync();
+    emit keySoundChanged();
 }

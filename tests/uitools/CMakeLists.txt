@@ -38,7 +38,8 @@ GLACIER_TEST_DIR=${CMAKE_BINARY_DIR}/screenshots;\
 KEYBOARD_PREFIX_PATH=${UI_STEPS_PREFIX};\
 HOME=${UI_STEPS_HOME};XDG_CONFIG_HOME=${UI_STEPS_HOME}/.config;\
 XDG_DATA_HOME=${UI_STEPS_HOME}/.local/share;XDG_CACHE_HOME=${UI_STEPS_HOME}/.cache"
-    ENVIRONMENT_MODIFICATION "QML_IMPORT_PATH=path_list_prepend:${CMAKE_BINARY_DIR}")
+    ENVIRONMENT_MODIFICATION "QML_IMPORT_PATH=path_list_prepend:${CMAKE_BINARY_DIR};\
+QML_IMPORT_PATH=path_list_prepend:${CMAKE_SOURCE_DIR}/tests/fake-qml")
 
 # Each layout types its keys, also without a presage database
 add_test(NAME ui_steps_layouts COMMAND dbus-run-session -- $<TARGET_FILE:glacier-keyboardtest>)
@@ -50,4 +51,5 @@ GLACIER_TEST_DIR=${CMAKE_BINARY_DIR}/screenshots;\
 KEYBOARD_PREFIX_PATH=${UI_STEPS_PREFIX};\
 HOME=${UI_STEPS_HOME}-layouts;XDG_CONFIG_HOME=${UI_STEPS_HOME}-layouts/.config;\
 XDG_DATA_HOME=${UI_STEPS_HOME}-layouts/.local/share;XDG_CACHE_HOME=${UI_STEPS_HOME}-layouts/.cache"
-    ENVIRONMENT_MODIFICATION "QML_IMPORT_PATH=path_list_prepend:${CMAKE_BINARY_DIR}")
+    ENVIRONMENT_MODIFICATION "QML_IMPORT_PATH=path_list_prepend:${CMAKE_BINARY_DIR};\
+QML_IMPORT_PATH=path_list_prepend:${CMAKE_SOURCE_DIR}/tests/fake-qml")

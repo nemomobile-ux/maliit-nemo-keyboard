@@ -36,6 +36,9 @@ class KeyboardsLayoutModel : public QAbstractListModel {
     Q_PROPERTY(bool wordSuggestions READ wordSuggestions WRITE setWordSuggestions NOTIFY wordSuggestionsChanged)
     // Shift at the start of a sentence
     Q_PROPERTY(bool sentenceCapitals READ sentenceCapitals WRITE setSentenceCapitals NOTIFY sentenceCapitalsChanged)
+    // Feedback of a pressed key
+    Q_PROPERTY(bool keyVibration READ keyVibration WRITE setKeyVibration NOTIFY keyVibrationChanged)
+    Q_PROPERTY(bool keySound READ keySound WRITE setKeySound NOTIFY keySoundChanged)
 
 public:
     KeyboardsLayoutModel(QObject* parent = nullptr);
@@ -63,6 +66,12 @@ public:
     bool sentenceCapitals() const;
     void setSentenceCapitals(bool enabled);
 
+    bool keyVibration() const;
+    void setKeyVibration(bool enabled);
+
+    bool keySound() const;
+    void setKeySound(bool enabled);
+
     int contentType() { return m_contentType; }
     void setContentType(int type);
     QJsonObject getContentTypeLayout(const QJsonObject& file) const;
@@ -74,6 +83,8 @@ signals:
     void digitRowChanged();
     void wordSuggestionsChanged();
     void sentenceCapitalsChanged();
+    void keyVibrationChanged();
+    void keySoundChanged();
 
 private:
     QHash<int, QByteArray> m_hash;
@@ -87,6 +98,8 @@ private:
     MDConfItem m_digitRow;
     MDConfItem m_wordSuggestions;
     MDConfItem m_sentenceCapitals;
+    MDConfItem m_keyVibration;
+    MDConfItem m_keySound;
     QJsonObject m_keyboardlayout;
 };
 

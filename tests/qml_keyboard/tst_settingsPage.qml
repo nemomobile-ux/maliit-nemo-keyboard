@@ -26,6 +26,8 @@ TestCase {
         layoutsModel.setKeyboardLayoutEnabled("cs", false)
         layoutsModel.wordSuggestions = true
         layoutsModel.sentenceCapitals = true
+        layoutsModel.keyVibration = true
+        layoutsModel.keySound = false
     }
 
     function findItem(item, accept) {
@@ -90,7 +92,8 @@ TestCase {
     function test_onSwitches_data() {
         return [
             { tag: "suggestions", text: "Word suggestions", setting: "wordSuggestions" },
-            { tag: "capitals", text: "Capital letter at the start of a sentence", setting: "sentenceCapitals" }
+            { tag: "capitals", text: "Capital letter at the start of a sentence", setting: "sentenceCapitals" },
+            { tag: "vibration", text: "Vibration on key press", setting: "keyVibration" }
         ]
     }
 
@@ -101,5 +104,14 @@ TestCase {
         tryCompare(layoutsModel, data.setting, false)
         mouseClick(check)
         tryCompare(layoutsModel, data.setting, true)
+    }
+
+    function test_soundSwitch() {
+        const check = switchOf(openPage(), "Sound on key press")
+        verify(!check.checked)
+        mouseClick(check)
+        tryCompare(layoutsModel, "keySound", true)
+        mouseClick(check)
+        tryCompare(layoutsModel, "keySound", false)
     }
 }

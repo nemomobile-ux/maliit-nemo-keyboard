@@ -93,6 +93,24 @@ Page {
                 checked: keyboardModel.sentenceCapitals
                 onClicked: keyboardModel.sentenceCapitals = checked
             }
+
+            SectionHeader {
+                text: qsTr("Feedback")
+            }
+
+            CheckDelegate {
+                width: parent.width
+                text: qsTr("Vibration on key press")
+                checked: keyboardModel.keyVibration
+                onClicked: keyboardModel.keyVibration = checked
+            }
+
+            CheckDelegate {
+                width: parent.width
+                text: qsTr("Sound on key press")
+                checked: keyboardModel.keySound
+                onClicked: keyboardModel.keySound = checked
+            }
         }
     }
 }
