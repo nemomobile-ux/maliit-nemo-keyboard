@@ -25,6 +25,7 @@ private slots:
     void invalidIndex();
     void threadOwner();
     void brokenDatabase();
+    void noLearning();
 };
 
 // A view may ask for an index that is not in the model: it gets no value, and no word outside the list
@@ -70,6 +71,33 @@ void ut_predictorModel::brokenDatabase()
     QTRY_VERIFY(model.data(model.index(0), Qt::UserRole + 1).toString() != "hello");
     QVERIFY(model.rowCount(QModelIndex()) > 0);
     qputenv("KEYBOARD_PREFIX_PATH", systemPrefix);
+}
+
+// presage learns no typed words: no user database in the home folder
+void ut_predictorModel::noLearning()
+{
+    QTemporaryDir prefix;
+    QVERIFY(QDir().mkpath(prefix.path() + "/usr/share/glacier-keyboard"));
+    QVERIFY(QFile::link(SOURCE_DIR "/data/presage.xml", prefix.path() + "/usr/share/glacier-keyboard/presage.xml"));
+    QVERIFY(QFile::link("/usr/share/presage", prefix.path() + "/usr/share/presage"));
+    QVERIFY(QFile::link("/usr/share/hunspell", prefix.path() + "/usr/share/hunspell"));
+    QTemporaryDir home;
+
+    const QByteArray systemPrefix = qgetenv("KEYBOARD_PREFIX_PATH");
+    const QByteArray systemHome = qgetenv("HOME");
+    qputenv("KEYBOARD_PREFIX_PATH", prefix.path().toUtf8());
+    qputenv("HOME", home.path().toUtf8());
+    {
+        PredictorModel model;
+        model.setLanguage("en");
+        model.check("wor");
+        QTRY_VERIFY(model.rowCount(QModelIndex()) > 0);
+        model.check("world");
+        QTRY_COMPARE(model.data(model.index(0), Qt::UserRole + 1).toString(), QString("world"));
+    }
+    qputenv("KEYBOARD_PREFIX_PATH", systemPrefix);
+    qputenv("HOME", systemHome);
+    QVERIFY(!QFile::exists(home.path() + "/.presage/lm.db"));
 }
 
 QTEST_MAIN(ut_predictorModel)

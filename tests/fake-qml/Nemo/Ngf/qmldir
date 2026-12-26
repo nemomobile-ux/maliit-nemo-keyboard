@@ -1,0 +1,4 @@
+module Nemo.Ngf
+NonGraphicalFeedback 1.0 NonGraphicalFeedback.qml
+NgfProperty 1.0 NgfProperty.qml
+singleton FakeNgf 1.0 FakeNgf.qml

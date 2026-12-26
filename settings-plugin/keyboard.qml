@@ -18,6 +18,7 @@
  */
 
 import QtQuick
+import QtQuick.Controls
 import Nemo
 import Nemo.Controls
 
@@ -35,37 +36,80 @@ Page {
         id: keyboardModel
     }
 
-    CheckDelegate {
-        id: digitRowCheck
+    component SectionHeader: Label {
         width: parent.width
-        anchors{
-            top: parent.top
-            topMargin: Theme.itemSpacingLarge
-        }
-        text: qsTr("Row of digits")
-        checked: keyboardModel.digitRow
-        onClicked: keyboardModel.digitRow = checked
+        leftPadding: Theme.itemSpacingLarge
+        topPadding: Theme.itemSpacingLarge
+        color: Theme.accentColor
+        font.bold: true
     }
 
-    ListView{
-        id: keyboardList
-        width: parent.width
-        height: parent.height - digitRowCheck.height - Theme.itemSpacingLarge
+    Flickable {
+        id: flickable
+        anchors.fill: parent
+        contentHeight: column.height
 
-        model: keyboardModel
+        Column {
+            id: column
+            width: parent.width
 
-        anchors{
-            top: digitRowCheck.bottom
-            left: parent.left
-        }
+            SectionHeader {
+                text: qsTr("Layouts")
+            }
 
-        delegate: ListViewItemWithActions {
-            selected: is_enabled
-            label: local_name + " (" + name +")"
-            showNext: false
-            iconVisible: false
-            onClicked: {
-                keyboardModel.setKeyboardLayoutEnabled(code, !is_enabled)
+            ListViewItemWithActions {
+                id: layoutsItem
+                width: parent.width
+                label: qsTr("Layouts")
+                description: keyboardModel.enabledKeyboards.map(function(code) {
+                    return keyboardModel.getKeyboardByCode(code).local_name
+                }).join(", ")
+                iconVisible: false
+                onClicked: keyboardSettingsPlugin.StackView.view.push(Qt.resolvedUrl("KeyboardLayouts.qml"))
+            }
+
+            SectionHeader {
+                text: qsTr("Typing")
+            }
+
+            CheckDelegate {
+                id: digitRowCheck
+                width: parent.width
+                text: qsTr("Row of digits")
+                checked: keyboardModel.digitRow
+                onClicked: keyboardModel.digitRow = checked
+            }
+
+            CheckDelegate {
+                width: parent.width
+                text: qsTr("Word suggestions")
+                checked: keyboardModel.wordSuggestions
+                onClicked: keyboardModel.wordSuggestions = checked
+            }
+
+            CheckDelegate {
+                width: parent.width
+                text: qsTr("Capital letter at the start of a sentence")
+                checked: keyboardModel.sentenceCapitals
+                onClicked: keyboardModel.sentenceCapitals = checked
+            }
+
+            SectionHeader {
+                text: qsTr("Feedback")
+            }
+
+            CheckDelegate {
+                width: parent.width
+                text: qsTr("Vibration on key press")
+                checked: keyboardModel.keyVibration
+                onClicked: keyboardModel.keyVibration = checked
+            }
+
+            CheckDelegate {
+                width: parent.width
+                text: qsTr("Sound on key press")
+                checked: keyboardModel.keySound
+                onClicked: keyboardModel.keySound = checked
             }
         }
     }

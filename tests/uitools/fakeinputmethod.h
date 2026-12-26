@@ -58,6 +58,8 @@ public:
     Q_INVOKABLE void setScreenRegion(const QRectF& region);
     // The test steps turn prediction off as a text field with Qt.ImhNoPredictiveText does
     Q_INVOKABLE void setPredictionEnabled(bool enabled);
+    // A text field without Qt.ImhNoAutoUppercase
+    Q_INVOKABLE void setAutoCapitalizationEnabled(bool enabled);
     // Empties the text field between test cases
     Q_INVOKABLE void clearText();
 
