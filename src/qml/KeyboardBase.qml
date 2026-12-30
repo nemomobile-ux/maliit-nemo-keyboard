@@ -37,6 +37,8 @@ import QtQuick.Controls
 import Nemo
 import Nemo.Controls
 
+import Nemo.Ngf
+
 import com.meego.maliitquick 1.0
 
 import Glacier.Keyboard
@@ -63,9 +65,9 @@ Item {
     property Item layout
     property bool portraitMode
     // The suggestion bar takes room above the keys only where words are suggested: not in number, phone number, email
-    // address and web address fields (Maliit content types 1-4), not with prediction off. Dictionary words don't help
-    // in an address, and a tapped suggestion would add a space.
-    readonly property bool suggestionBar: MInputMethodQuick.predictionEnabled
+    // address and web address fields (Maliit content types 1-4), not with prediction off, not with the setting off.
+    // Dictionary words don't help in an address, and a tapped suggestion would add a space.
+    readonly property bool suggestionBar: keyboardModel.wordSuggestions && MInputMethodQuick.predictionEnabled
                                           && (MInputMethodQuick.contentType < 1 || MInputMethodQuick.contentType > 4)
 
     signal swipedDown()
@@ -102,6 +104,25 @@ Item {
         id: inputHandler
         // No suggestions without the bar, e.g. in a password field without prediction
         onPreeditChanged: spellchecker.check(keyboard.suggestionBar ? preedit : "")
+    }
+
+    // ngfd plays the events of ngfd-settings-nemo; the media flags let only the chosen kinds of feedback through
+    NonGraphicalFeedback {
+        id: letterFeedback
+        event: "keyboard_letter"
+        properties: [
+            NgfProperty { name: "media.audio"; value: keyboardModel.keySound },
+            NgfProperty { name: "media.vibra"; value: keyboardModel.keyVibration }
+        ]
+    }
+
+    NonGraphicalFeedback {
+        id: optionFeedback
+        event: "keyboard_option"
+        properties: [
+            NgfProperty { name: "media.audio"; value: keyboardModel.keySound },
+            NgfProperty { name: "media.vibra"; value: keyboardModel.keyVibration }
+        ]
     }
 
     Popper {
@@ -423,7 +444,17 @@ Item {
             releasePreviousCharacterKey(point)
             point.pressedKey.pressed = true
             inputHandler._handleKeyPress(point.pressedKey)
+            playFeedback(point.pressedKey)
         }
+    }
+
+    function playFeedback(key) {
+        if (!keyboardModel.keySound && !keyboardModel.keyVibration)
+            return
+        if (key.key === Qt.Key_Multi_key || key.key === Qt.Key_Space)
+            letterFeedback.play()
+        else
+            optionFeedback.play()
     }
 
     function existingCharacterKey(ignoredPoint) {
@@ -524,6 +555,7 @@ Item {
         if (MInputMethodQuick.surroundingTextValid
                 && MInputMethodQuick.contentType === Maliit.FreeTextContentType
                 && MInputMethodQuick.autoCapitalizationEnabled
+                && keyboardModel.sentenceCapitals
                 && !MInputMethodQuick.hiddenText
                 && layout && layout.isShiftLocked === false) {
             var position = MInputMethodQuick.cursorPosition

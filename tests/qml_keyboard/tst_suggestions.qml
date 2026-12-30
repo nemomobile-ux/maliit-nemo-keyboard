@@ -5,6 +5,11 @@ import QtQuick
 KeyboardTestCase {
     name: "Suggestions"
 
+    function cleanup() {
+        releaseAll()
+        keyboard.layoutModel.wordSuggestions = true
+    }
+
     // The words of the suggestion bar
     function suggestions() {
         const list = findItem(keyboard, function(item) {
@@ -44,6 +49,19 @@ KeyboardTestCase {
         tap(functionKey(Qt.Key_Shift))
         typeWord("Wor")
         tryVerify(function() { return suggestions().indexOf("World") >= 0 }, 5000, "World is suggested")
+    }
+
+    // The setting off: no bar, the keys get its room, no word goes to the spell checker and presage
+    function test_settingOff() {
+        const keysHeight = keyboard.height * 4 / 5
+        keyboard.layoutModel.wordSuggestions = false
+        compare(keyboard.suggestionBar, false)
+        tryCompare(keyboard, "height", keysHeight)
+        typeWord("wor")
+        wait(500)
+        compare(suggestions().length, 0)
+        keyboard.layoutModel.wordSuggestions = true
+        compare(keyboard.suggestionBar, true)
     }
 
     // A misspelled word without completions still gets the corrections of hunspell

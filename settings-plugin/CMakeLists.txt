@@ -5,6 +5,7 @@ SET(HEADERS ${PLUGIN}settingsplugin.h)
 
 SET(PLUGINS_FILES
     ${PLUGIN}.qml
+    KeyboardLayouts.qml
     ${PLUGIN}.svg)
 
 set(CMAKE_AUTOMOC ON)

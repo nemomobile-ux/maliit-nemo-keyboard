@@ -32,6 +32,13 @@ class KeyboardsLayoutModel : public QAbstractListModel {
     Q_PROPERTY(int contentType READ contentType WRITE setContentType NOTIFY contentTypeChanged)
     // The digit row of the layout above the letters
     Q_PROPERTY(bool digitRow READ digitRow WRITE setDigitRow NOTIFY digitRowChanged)
+    // The suggestion bar above the keys
+    Q_PROPERTY(bool wordSuggestions READ wordSuggestions WRITE setWordSuggestions NOTIFY wordSuggestionsChanged)
+    // Shift at the start of a sentence
+    Q_PROPERTY(bool sentenceCapitals READ sentenceCapitals WRITE setSentenceCapitals NOTIFY sentenceCapitalsChanged)
+    // Feedback of a pressed key
+    Q_PROPERTY(bool keyVibration READ keyVibration WRITE setKeyVibration NOTIFY keyVibrationChanged)
+    Q_PROPERTY(bool keySound READ keySound WRITE setKeySound NOTIFY keySoundChanged)
 
 public:
     KeyboardsLayoutModel(QObject* parent = nullptr);
@@ -53,6 +60,18 @@ public:
     bool digitRow() const;
     void setDigitRow(bool enabled);
 
+    bool wordSuggestions() const;
+    void setWordSuggestions(bool enabled);
+
+    bool sentenceCapitals() const;
+    void setSentenceCapitals(bool enabled);
+
+    bool keyVibration() const;
+    void setKeyVibration(bool enabled);
+
+    bool keySound() const;
+    void setKeySound(bool enabled);
+
     int contentType() { return m_contentType; }
     void setContentType(int type);
     QJsonObject getContentTypeLayout(const QJsonObject& file) const;
@@ -62,6 +81,10 @@ signals:
     void lastKeyboardLayoutChanged();
     void contentTypeChanged();
     void digitRowChanged();
+    void wordSuggestionsChanged();
+    void sentenceCapitalsChanged();
+    void keyVibrationChanged();
+    void keySoundChanged();
 
 private:
     QHash<int, QByteArray> m_hash;
@@ -73,6 +96,10 @@ private:
     MDConfItem m_enabledLayoutConfigItem;
     MDConfItem m_lastKeyboardLayout;
     MDConfItem m_digitRow;
+    MDConfItem m_wordSuggestions;
+    MDConfItem m_sentenceCapitals;
+    MDConfItem m_keyVibration;
+    MDConfItem m_keySound;
     QJsonObject m_keyboardlayout;
 };
 

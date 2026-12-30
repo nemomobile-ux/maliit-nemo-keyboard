@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: LGPL-2.0-or-later -->
+<!-- The keyboard's presage settings, read after /etc/presage.xml and ~/.presage/presage.xml.
+     Without UserSmoothedNgramPredictor presage neither creates nor fills ~/.presage/lm.db: it learns no typed words. -->
+<Presage>
+    <PredictorRegistry>
+        <PREDICTORS>DefaultAbbreviationExpansionPredictor DefaultSmoothedNgramPredictor DefaultRecencyPredictor</PREDICTORS>
+    </PredictorRegistry>
+    <ContextTracker>
+        <ONLINE_LEARNING>no</ONLINE_LEARNING>
+    </ContextTracker>
+</Presage>
