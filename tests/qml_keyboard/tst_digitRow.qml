@@ -45,6 +45,28 @@ KeyboardTestCase {
         compare(typedText(), "10q")
     }
 
+    // A layout with its own row of accented letters gets no digit row: the digits are in the symbol view
+    function test_noDigitsAboveAccentRow_data() {
+        return [
+            { tag: "cs portrait", code: "cs_accents", angle: 0 },
+            { tag: "cs landscape", code: "cs_accents", angle: 90 },
+            { tag: "sk portrait", code: "sk_accents", angle: 0 }
+        ]
+    }
+
+    function test_noDigitsAboveAccentRow(data) {
+        turn(data.angle)
+        keyboard.keyboardLayout = layoutsModel.getKeyboardByCode(data.code)
+        keyboard.digitRow = true
+        wait(100)
+        compare(findItem(keyboard.layout, function(item) {
+            return item.key === Qt.Key_Multi_key && item.text === "1"
+        }), null, "no digit row")
+        // The accent row and the letters share the height as without the setting
+        const rows = keyboard.layout.height - keyboard.layout.topPadding - keyboard.layout.bottomPadding
+        compare(characterKey("q").height, Math.floor(rows / 5))
+    }
+
     // The keys come from the layout file, not from the keyboard
     function test_digitsOfTheLayout() {
         const layout = layoutsModel.getKeyboardByCode("en")

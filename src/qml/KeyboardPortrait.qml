@@ -56,7 +56,7 @@ Column {
 
     // Four rows, one more with the digit row, one more with the accent row (row0)
     property int keyHeight: (keyArea.height - topPadding - bottomPadding)
-                            / ((keyboard.digitRow ? 5 : 4) + (keyboardLayout["row0"] ? 1 : 0))
+                            / ((keyboard.digitRowShown ? 5 : 4) + (keyboardLayout["row0"] ? 1 : 0))
     property int keyWidth: (keyArea.width-leftPadding*(totalCharButtons+1))/totalCharButtons
 
     function changeCurrentKeyboard() {
@@ -65,7 +65,7 @@ Column {
 
     Row { //Row of the digits, from the layout
         anchors.horizontalCenter: parent.horizontalCenter
-        visible: keyboard.digitRow
+        visible: keyboard.digitRowShown
         Repeater {
             model: keyboardLayout["digits"]
             PortraitCharacterKey {
