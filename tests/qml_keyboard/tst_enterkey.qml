@@ -28,15 +28,14 @@ KeyboardTestCase {
         compare(typedText(), "\n")
     }
 
-    // The bottom edge of the keyboard below a disabled Enter key takes no touch either: the nearest-key search
-    // gives it to Enter, not to a neighbour
+    // The bottom edge of the keyboard at a disabled Enter key takes no touch either: on the key or, below it, through
+    // the nearest-key search, which gives it to Enter, not to a neighbour
     function test_disabledEnterKeyEdge() {
         MInputMethodQuick.actionKeyOverride.enabled = false
         var keysArea = keyboard.layout.parent
         var enter = functionKey(Qt.Key_Return)
         var x = enter.mapToItem(keysArea, enter.width / 2, 0).x
         var y = keysArea.height - 1
-        verify(enter.mapToItem(keysArea, 0, enter.height).y <= y, "the point is below the key")
         compare(keyboard.keyAt(x, y), null)
         var point = keysArea.mapToItem(enterKey, x, y)
         touches.press(0, enterKey, point.x, point.y).commit()

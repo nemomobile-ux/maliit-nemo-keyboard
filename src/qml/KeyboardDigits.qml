@@ -36,8 +36,6 @@ Column {
     width: parent.width
     height: parent.height
 
-    topPadding: Theme.itemSpacingExtraSmall
-    bottomPadding: topPadding
     leftPadding: Theme.itemSpacingExtraSmall/2
     rightPadding: leftPadding
 

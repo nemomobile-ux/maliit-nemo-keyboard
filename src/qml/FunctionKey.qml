@@ -44,8 +44,6 @@ KeyBase {
     property int sourceWidth: -1
     property int sourceHeight: -1
 
-    topPadding: Theme.itemSpacingExtraSmall
-    bottomPadding: topPadding
     leftPadding: Theme.itemSpacingExtraSmall/2
     rightPadding: leftPadding
 
@@ -53,6 +51,7 @@ KeyBase {
 
     Rectangle {
         id: bgimg
+        objectName: "keyBackground"
         // Darker while pressed, as the character keys
         color: aFunctKey.pressed ? Qt.darker(Theme.accentColor, 1.5) : Theme.accentColor
 
