@@ -37,8 +37,9 @@ import Nemo
 Item {
     property int leftPadding
     property int rightPadding
-    property int topPadding
-    property int bottomPadding
+    // A tenth of the key above and below: the keys fill their rows however many rows the keyboard has
+    property int topPadding: Math.round(height / 10)
+    property int bottomPadding: topPadding
     property bool landscape
     property int fontSize: Theme.fontSizeSmall
     property bool pressed

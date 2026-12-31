@@ -39,8 +39,6 @@ Column {
     width: parent.width
     height: parent.height
 
-    topPadding: Theme.itemSpacingExtraSmall
-    bottomPadding: topPadding
     leftPadding: Theme.itemSpacingExtraSmall/2
     rightPadding: leftPadding
 
@@ -127,7 +125,6 @@ Column {
         ShiftKey {
             width: keyWidth
             height: keyHeight
-            topPadding: keyArea.topPadding
         }
 
         Row {
@@ -147,7 +144,6 @@ Column {
         BackspaceKey {
             width: keyWidth
             height: keyHeight
-            topPadding: keyArea.topPadding
             leftPadding: keyArea.leftPadding
             rightPadding: keyArea.rightPadding
         }
@@ -160,7 +156,6 @@ Column {
             id: symbolKey
             width: keyArea.width / 10
             height: keyHeight
-            topPadding: keyArea.topPadding
             leftPadding: keyArea.leftPadding
             rightPadding: keyArea.rightPadding
         }
@@ -203,7 +198,6 @@ Column {
             id: entKey
             width: keyArea.width / 10
             height: keyHeight
-            topPadding: keyArea.topPadding
             leftPadding: keyArea.leftPadding
             rightPadding: keyArea.rightPadding
         }

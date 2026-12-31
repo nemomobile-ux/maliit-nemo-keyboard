@@ -70,6 +70,7 @@ KeyBase  {
 
     Rectangle {
         id: background
+        objectName: "keyBackground"
         color: parent.pressed ? Theme.fillDarkColor : Theme.fillColor
         anchors.fill: parent
         anchors.leftMargin: leftPadding

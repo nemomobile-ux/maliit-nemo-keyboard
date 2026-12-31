@@ -33,8 +33,6 @@ import Nemo
 CharacterKey {
     width: keyArea.width / 4
     height: keyArea.keyHeight
-    topPadding: Theme.itemSpacingExtraSmall
-    bottomPadding: topPadding
     leftPadding: Theme.itemSpacingExtraSmall/2
     rightPadding: leftPadding
 }

@@ -46,8 +46,6 @@ Column {
     property variant keyboardLayout: keyboard.keyboardLayout
     property var enabledKeyboards: keyboard.enabledKeyboards
 
-    topPadding: Theme.itemSpacingExtraSmall
-    bottomPadding: topPadding
     leftPadding: Theme.itemSpacingExtraSmall/2
     rightPadding: leftPadding
 
@@ -126,10 +124,8 @@ Column {
         ShiftKey {
             width: sideKeyWidth
             height: keyHeight
-            topPadding: keyArea.topPadding
             leftPadding: keyArea.leftPadding
             rightPadding: keyArea.rightPadding
-            bottomPadding: keyArea.bottomPadding
             landscape: true
         }
 
@@ -147,10 +143,8 @@ Column {
         BackspaceKey {
             width: sideKeyWidth
             height: keyHeight
-            topPadding: keyArea.topPadding
             leftPadding: keyArea.leftPadding
             rightPadding: keyArea.rightPadding
-            bottomPadding: keyArea.bottomPadding
             landscape: true
         }
     } //end Row3
@@ -161,10 +155,8 @@ Column {
         SymbolKey {
             width: keyArea.width / 8
             height: keyHeight
-            topPadding: keyArea.topPadding
             leftPadding: keyArea.leftPadding
             rightPadding: keyArea.rightPadding
-            bottomPadding: keyArea.bottomPadding
         }
 
         FunctionKey{
@@ -202,7 +194,6 @@ Column {
             id: entKey
             width: keyArea.width / 8
             height: keyHeight
-            topPadding: keyArea.topPadding
             leftPadding: keyArea.leftPadding
             rightPadding: keyArea.rightPadding
         }

@@ -36,8 +36,6 @@ CharacterKey {
     width: keyArea.width / keyArea.totalCharButtons
     height: keyArea.keyHeight
 
-    topPadding: Theme.itemSpacingExtraSmall
-    bottomPadding: topPadding
     leftPadding: Theme.itemSpacingExtraSmall/2
     rightPadding: leftPadding
 }
