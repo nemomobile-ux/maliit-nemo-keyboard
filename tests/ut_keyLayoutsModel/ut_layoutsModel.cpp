@@ -98,13 +98,13 @@ void ut_layoutsModel::lastLeyboardLayout()
 {
     KeyboardsLayoutModel* keyboardModel = new KeyboardsLayoutModel(this);
     QCOMPARE("en", keyboardModel->lastKeyboardLayout());
-    keyboardModel->setLastKeyboardLayout("FF");
+    keyboardModel->setLastKeyboardLayout("de");
     QCOMPARE("en", keyboardModel->lastKeyboardLayout());
-    keyboardModel->setKeyboardLayoutEnabled("FF", true);
-    QTRY_COMPARE(keyboardModel->isKeyboardLayoutEnabled("FF"), true);
-    keyboardModel->setLastKeyboardLayout("FF");
-    QTRY_COMPARE(keyboardModel->lastKeyboardLayout(), QString("FF"));
-    keyboardModel->setKeyboardLayoutEnabled("FF", false);
+    keyboardModel->setKeyboardLayoutEnabled("de", true);
+    QTRY_COMPARE(keyboardModel->isKeyboardLayoutEnabled("de"), true);
+    keyboardModel->setLastKeyboardLayout("de");
+    QTRY_COMPARE(keyboardModel->lastKeyboardLayout(), QString("de"));
+    keyboardModel->setKeyboardLayoutEnabled("de", false);
     QTRY_COMPARE(keyboardModel->lastKeyboardLayout(), QString("en"));
     delete keyboardModel;
 }
@@ -120,6 +120,38 @@ void ut_layoutsModel::keepLastLayout()
     QCOMPARE(keyboardModel->enabledKeyboards(), QStringList({ "en" }));
     QCOMPARE(keyboardModel->lastKeyboardLayout(), QString("en"));
     delete keyboardModel;
+}
+
+// The keyboard needs keys: an empty list or layouts that are not installed give the English layout
+void ut_layoutsModel::missingLayouts_data()
+{
+    QTest::addColumn<QString>("enabled");
+    QTest::addColumn<QString>("last");
+    QTest::addColumn<QStringList>("keyboards");
+    QTest::addColumn<QString>("shown");
+    QTest::newRow("empty") << "" << "" << QStringList({ "en" }) << "en";
+    QTest::newRow("not installed") << "xx;yy" << "xx" << QStringList({ "en" }) << "en";
+    QTest::newRow("one not installed") << "de;xx;cs" << "xx" << QStringList({ "de", "cs" }) << "de";
+    QTest::newRow("last not enabled") << "de;cs" << "ru" << QStringList({ "de", "cs" }) << "de";
+}
+
+void ut_layoutsModel::missingLayouts()
+{
+    QFETCH(QString, enabled);
+    QFETCH(QString, last);
+    QFETCH(QStringList, keyboards);
+    QFETCH(QString, shown);
+    MDConfItem enabledLayoutConfigItem("/tests/glacier/keyboard/enabledLayouts");
+    MDConfItem lastKeyboardLayout("/tests/glacier/keyboard/lastKeyboard");
+    enabledLayoutConfigItem.set(enabled);
+    lastKeyboardLayout.set(last);
+    enabledLayoutConfigItem.sync();
+    lastKeyboardLayout.sync();
+
+    KeyboardsLayoutModel keyboardModel;
+    QTRY_COMPARE(keyboardModel.enabledKeyboards(), keyboards);
+    QCOMPARE(keyboardModel.lastKeyboardLayout(), shown);
+    QVERIFY(!keyboardModel.getKeyboardByCode(keyboardModel.lastKeyboardLayout()).isEmpty());
 }
 
 // The model reads each layout file when it is made, not again for every row or layout switch
@@ -209,8 +241,8 @@ void ut_layoutsModel::keyboardFollowsSettings()
     QCOMPARE(keyboardModel.enabledKeyboards(), QStringList({ "en", "de" }));
 
     settingsModel.setKeyboardLayoutEnabled("en", false);
-    QTRY_VERIFY(lastChanged.count() > 0);
-    QCOMPARE(keyboardModel.lastKeyboardLayout(), QString("de"));
+    QTRY_COMPARE(keyboardModel.lastKeyboardLayout(), QString("de"));
+    QVERIFY(lastChanged.count() > 0);
 }
 
 void ut_layoutsModel::layout_data()

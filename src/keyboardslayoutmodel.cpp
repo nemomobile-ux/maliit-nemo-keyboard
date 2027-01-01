@@ -96,6 +96,8 @@ KeyboardsLayoutModel::KeyboardsLayoutModel(QObject* parent)
     // The keyboard runs in maliit-server: it learns the choice of the settings from dconf
     connect(&m_enabledLayoutConfigItem, &MDConfItem::valueChanged, this, &KeyboardsLayoutModel::enabledKeyboardsChanged);
     connect(&m_lastKeyboardLayout, &MDConfItem::valueChanged, this, &KeyboardsLayoutModel::lastKeyboardLayoutChanged);
+    // The last layout falls back to an enabled one
+    connect(&m_enabledLayoutConfigItem, &MDConfItem::valueChanged, this, &KeyboardsLayoutModel::lastKeyboardLayoutChanged);
 
     if (!m_lastKeyboardLayout.value().isValid() || m_lastKeyboardLayout.value().toString().isEmpty()) {
         m_lastKeyboardLayout.set("en");
@@ -176,9 +178,24 @@ void KeyboardsLayoutModel::setKeyboardLayoutEnabled(QString code, bool enabled)
     }
 }
 
+// Only layouts that exist: an empty list or a removed layout would leave the keyboard without keys
 QStringList KeyboardsLayoutModel::enabledKeyboards()
 {
-    return m_enabledLayoutConfigItem.value().toString().split(";", Qt::SkipEmptyParts);
+    QStringList layouts;
+    const QStringList codes = m_enabledLayoutConfigItem.value().toString().split(";", Qt::SkipEmptyParts);
+    // In the order of the user
+    for (const QString& code : codes) {
+        for (const QJsonObject& file : std::as_const(m_layouts)) {
+            if (file.value("code").toString() == code) {
+                layouts << code;
+                break;
+            }
+        }
+    }
+    if (layouts.isEmpty()) {
+        layouts << QStringLiteral("en");
+    }
+    return layouts;
 }
 
 // A combining mark alone (a Thai vowel sign) draws nothing: show it on a dotted circle
@@ -192,7 +209,12 @@ QString KeyboardsLayoutModel::keyLabel(const QString& text) const
 
 QString KeyboardsLayoutModel::lastKeyboardLayout()
 {
-    return m_lastKeyboardLayout.value().toString();
+    const QStringList layouts = enabledKeyboards();
+    const QString code = m_lastKeyboardLayout.value().toString();
+    if (!layouts.contains(code)) {
+        return layouts.first();
+    }
+    return code;
 }
 
 void KeyboardsLayoutModel::setLastKeyboardLayout(QString code)
