@@ -32,6 +32,8 @@ private slots:
     void digitRow();
     void lastLeyboardLayout();
     void keepLastLayout();
+    void missingLayouts_data();
+    void missingLayouts();
     void readFilesOnce();
     void brokenLayoutFile();
     void installedLayouts();
